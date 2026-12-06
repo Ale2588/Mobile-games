@@ -1,0 +1,48 @@
+{
+ "slug": "una-casa-da-infestare",
+ "title": {
+  "it": "Una casa da infestare",
+  "en": "A House to Haunt"
+ },
+ "hook": {
+  "it": "Anni Cinquanta, una villa nella nebbia. Una famiglia l'ha comprata senza chiederti il permesso. Dopotutto, sei morto.",
+  "en": "The 1950s, a villa in the fog. A family bought it without asking you. After all, you're dead."
+ },
+ "lead": {
+  "it": "Sei il fantasma. Hai una notte per farli andare via: spaventali, convincili, risveglia la casa stanza dopo stanza. Ma se ci credono troppo e hanno troppo poco paura, chiamano il prete.",
+  "en": "You are the ghost. One night to make them leave: scare them, convince them, awaken the house room by room. But if they believe too much and fear too little, they call the priest."
+ },
+ "howto": {
+  "it": [
+   "Tocca una stanza e manifestati con un oggetto: ogni azione è un quarto d'ora.",
+   "Paura e superstizione vanno fatte salire insieme: chi ci crede ma non ha paura chiama il prete.",
+   "Risveglia le stanze e spendi le urla in poteri. Vinci se fugge tutta la famiglia."
+  ],
+  "en": [
+   "Tap a room and manifest through an object: each action is fifteen minutes.",
+   "Raise fear and belief together: those who believe but aren't afraid call the priest.",
+   "Awaken rooms and spend screams on powers. You win if the whole family flees."
+  ]
+ },
+ "campaign": {
+  "it": "Ogni notte cambiano la famiglia, i caratteri e le abitudini. La notte di oggi è uguale per tutti.",
+  "en": "Every night the family, their characters and habits change. Tonight is the same for everyone."
+ },
+ "minutes": [
+  8,
+  15
+ ],
+ "difficulty": 3,
+ "accent": "#b88cff",
+ "chapters": 0,
+ "free": "daily",
+ "price": {
+  "eur": 1.99
+ },
+ "status": "live",
+ "lang": [
+  "it"
+ ],
+ "new": true,
+ "order": 0
+}

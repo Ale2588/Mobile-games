@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07080b">
+<title>Una casa da infestare</title>
+<link rel="icon" href="art/icon.webp"><link rel="apple-touch-icon" href="art/icon.webp">
+<style>
+:root{--bg:#07080b;--tx:#e6e2d8;--t2:#9aa3b2;--lamp:#f3c76a;--lamp3:#ffe2a0;--red:#ff5a4e;--vio:#b88cff;--ok:#7fd0a0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;height:100%;overflow:hidden;overscroll-behavior:none}
+#app{max-width:440px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+#top{padding:8px 12px 6px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #1a1f28}
+#top b{font:500 19px/1.1 Georgia,serif;display:block}
+#top small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);display:block;margin-bottom:2px}
+#clock{font:700 21px Inter,sans-serif;text-align:right}#left{font-size:11px;color:var(--t2);text-align:right}
+#help{width:34px;height:34px;min-height:0;border-radius:50%;padding:0;margin-right:8px}
+#prete{display:none;background:#3a0f14;color:#ffd0c8;border-bottom:1px solid #ff5a4e;padding:6px 12px;font-size:13px;font-weight:600}
+#fam{display:grid;gap:5px;padding:6px 8px}
+.pc{background:#101318;border:1px solid #1f2530;border-radius:10px;padding:5px 6px;font-size:11px;line-height:1.2;min-width:0}
+.pc .nm{display:flex;align-items:center;gap:4px;font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden}
+.pc .ar{color:var(--t2);font-weight:500;font-size:10px}
+.bar{height:6px;background:#222832;border-radius:3px;margin-top:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.bar.f i{background:var(--red)}.bar.s i{background:var(--vio)}
+.bar em{position:absolute;top:0;bottom:0;width:1px;background:#fff6}
+.pc .in{margin-top:4px;color:#c9c4b8;font-size:10.5px;height:26px;overflow:hidden}
+.pc.warn{border-color:var(--red);background:#1e0e10}.pc.go{border-color:var(--ok)}.pc.out{opacity:.4}
+#house{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;padding:2px 6px}
+#house svg{width:100%;height:100%}
+#house svg *{pointer-events:none}#house svg .rm{pointer-events:all;cursor:pointer}
+#msg{min-height:64px;max-height:120px;overflow-y:auto;padding:6px 12px;font-size:13px;line-height:1.4;border-top:1px solid #1a1f28;background:#0c0e12}
+#msg div{margin-bottom:2px}#msg .q{font-family:Georgia,serif;font-style:italic;color:#ece2c8}#msg .w{color:#ff9a8a;font-weight:600}
+#ctrl{display:grid;grid-template-columns:1fr;gap:6px;padding:6px 10px max(10px,env(safe-area-inset-bottom))}
+button{font:600 14px Inter,system-ui,sans-serif;background:#15181b;color:var(--tx);border:1px solid #2a2f34;border-radius:12px;min-height:46px;padding:6px}
+button:disabled{opacity:.3}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;max-width:440px;margin:0 auto;background:#100e14;border-top:1px solid #3a2e4e;border-radius:18px 18px 0 0;padding:12px 12px max(12px,env(safe-area-inset-bottom));box-shadow:0 -10px 40px #000c;max-height:78dvh;overflow-y:auto}
+.sheet.hide{display:none}
+.sheet h3{margin:0;font:500 21px Georgia,serif}.sheet .who{font-size:12px;color:var(--t2);margin:2px 0 8px}
+.objs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ob{text-align:left;min-height:84px;padding:7px;display:flex;flex-direction:column;gap:4px;font-weight:500}
+.ob .t{font-weight:700;font-size:13px;line-height:1.15}.ob .e{font-size:20px;line-height:1}
+.ob.sel{border-color:var(--lamp);background:#221d10}
+.ch{display:flex;flex-wrap:wrap;gap:3px}.ch span{font-size:10px;padding:1px 5px;border-radius:6px;background:#22262e;color:#c9c4b8}
+.ch .i{background:#33204d;color:#e2ccff}.ch .a{background:#2a2a2a;color:#d0d0d0}.ch .p{background:#1d2c22;color:#a8e0bc}.ch .tr{background:#3a2a10;color:#ffd890}
+.sb{display:grid;grid-template-columns:1fr 2fr;gap:6px;margin-top:8px}
+.main{background:var(--lamp);color:#1a1408;border:0;font-size:16px;border-radius:999px}
+.ov{position:fixed;inset:0;background:rgba(4,5,6,.97);z-index:9;overflow-y:auto;display:flex;padding:20px}
+.ov.hide{display:none}.ov .box{margin:auto;max-width:400px;width:100%}
+.ov h1{font:500 34px/1.05 Georgia,serif;margin:0 0 8px}.ov h2{font:500 26px/1.1 Georgia,serif;margin:0 0 8px}
+.ov p{line-height:1.45;color:var(--t2)}.ov ul{padding-left:18px;color:#c9c4b8;font-size:14px;line-height:1.5}.ov li{margin-bottom:6px}.ov b{color:var(--tx)}
+.ov .main{width:100%;min-height:54px;margin-top:10px}.ov .sec{width:100%;margin-top:8px;background:transparent}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top"><div><small id="ph">Notte</small><b>Una casa da infestare</b></div>
+  <div style="display:flex;align-items:center"><div id="urla" style="margin-right:10px;font-weight:700;color:#ffd890;font-size:15px"></div><button id="help">?</button><div><div id="clock">22:00</div><div id="left"></div></div></div></div>
+ <div id="prete"></div>
+ <div id="fam"></div>
+ <div id="leg" style="font-size:10px;color:#7f899b;text-align:center;margin-top:-2px">barra <b style="color:#ff5a4e">rossa</b> paura · <b style="color:#b88cff">viola</b> superstizione · la tacca è la soglia</div>
+ <div id="house"></div>
+ <div id="msg"></div>
+ <div id="ctrl"><button id="bWait">Aspetta un quarto d'ora</button></div>
+</div>
+
+<div class="sheet hide" id="sheet">
+ <div id="shI" style="height:92px;margin:-12px -12px 8px;border-radius:18px 18px 0 0;background:#000 center/cover"></div>
+ <h3 id="shT"></h3><div class="who" id="shW"></div>
+ <div class="objs" id="shO"></div>
+ <div class="sb"><button id="shX">Chiudi</button><button class="main" id="shGo" disabled>Manifestati</button></div>
+</div>
+
+<div class="ov" id="ovCover" style="background:linear-gradient(180deg,rgba(4,5,6,.1) 0%,rgba(4,5,6,.3) 45%,rgba(4,5,6,.97) 72%),#04050a url(art/cover.webp) top center/contain no-repeat"><div class="box" style="margin-bottom:0">
+ <p style="letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin:0">Small Hours</p>
+ <h1>Una casa da infestare</h1>
+ <p>Una famiglia ha comprato la tua villa. Nessuno ti ha chiesto il permesso. Dopotutto, sei morto.</p>
+ <p>Hai una notte, dalle 22 alle 6, per convincerli ad andarsene.</p>
+ <button class="main" id="bDaily">La notte di oggi</button>
+ <button class="sec" id="bRand">Un'altra notte</button>
+</div></div>
+
+<div class="ov hide" id="ovRules"><div class="box">
+ <h2>Come si infesta</h2>
+ <ul>
+  <li>Tocca una stanza qualsiasi, scegli un oggetto, <b>manifestati</b>. Ogni azione è un quarto d'ora. Guardare non costa niente.</li>
+  <li>Ogni familiare ha due barre: <b style="color:#ff5a4e">paura</b> e <b style="color:#b88cff">superstizione</b> (quanto crede che sia un fantasma).</li>
+  <li><b>La paura passa</b>, piano piano. <b>La superstizione no</b>: la toglie solo chi trova una spiegazione razionale.</li>
+  <li>Fenomeni <b>ambigui</b> (una porta che sbatte): spaventano, ma si possono spiegare. Fenomeni <b>inequivocabili</b> (posate che volano): convincono, e spaventano davvero solo chi ha già paura.</li>
+  <li>Se nessuno sente o vede, non succede niente. I suoni passano alle stanze vicine e attraverso i soffitti.</li>
+  <li>Chi sta nella stessa stanza si contagia: la paura e la superstizione si avvicinano alla media del gruppo.</li>
+  <li>⚠ Chi <b>crede ai fantasmi ma non ha paura</b> chiama il <b>prete</b>. Se il prete arriva e finisce la benedizione, sei scacciato.</li>
+  <li>Chi ha <b>tanta paura e ci crede</b> vuole andarsene, e va ad aspettare all'ingresso. Quando tutti sono pronti, lì, la famiglia fugge.</li>
+  <li>Rifare sempre la stessa cosa annoia: ci si abitua ai rumori, alle luci, a tutto.</li>
+  <li><b>La casa si risveglia.</b> Ogni stanza dove qualcuno ti vede prende <b>presenza</b>: ❄ lì la paura non cala, 🫧 la stanza sussurra da sola a chi c'è, 🕯 la stanza è tua e i fenomeni valgono di più. Chi indaga e trova una spiegazione la riporta a zero, e se la trascuri per un'ora e mezza si affievolisce.</li>
+  <li><b>Urla.</b> Ogni bello spavento ti dà un 😱. Le urla comprano poteri: chiamare qualcuno per nome in una stanza, prenderti il gatto, l'eco di un fenomeno, la notte gelida.</li>
+  <li>Nessuno scappa da solo: chi è nel panico corre dagli altri. Si vince solo se fugge <b>tutta</b> la famiglia, e prima è meglio.</li>
+ </ul>
+ <button class="main" id="bRulesOk">Comincia la notte</button>
+</div></div>
+
+<div class="ov hide" id="ovEnd"><div class="box">
+ <h2 id="eT"></h2><p id="eX"></p>
+ <p style="font-size:44px;font-weight:700;color:var(--lamp3);margin:8px 0 0" id="eS"></p>
+ <p id="eTit" style="font:italic 20px Georgia,serif;color:#e2ccff;margin:0 0 12px"></p>
+ <p id="eD" style="font-size:13px"></p>
+ <button class="main" id="bAgain">Un'altra notte</button>
+</div></div>
+
+<script>
+/* ---------- rng ---------- */
+let _s=1;function seed(n){_s=n>>>0||1}
+function rnd(){_s|=0;_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const R=n=>Math.floor(rnd()*n);
+function todayN(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,6))/864e5)}
+
+/* ---------- la villa ---------- */
+const FLOORS=['Soffitta','Primo piano','Piano terra','Seminterrato'];
+const RN=['Sottotetto','Stanza dei bauli','Vecchia cameretta','Deposito','Corridoio','Camera matrimoniale','Camera dei bambini','Bagno','Ingresso','Salotto','Biblioteca','Cucina','Cantina','Lavanderia','Locale caldaia','Dispensa'];
+const RS=['Sottotetto','Bauli','Cameretta','Deposito','Corridoio','Matrimoniale','Bambini','Bagno','Ingresso','Salotto','Biblioteca','Cucina','Cantina','Lavanderia','Caldaia','Dispensa'];
+const RI=['🕸','🧳','🧸','📦','🚪','🛏','🚂','🛁','☎','🛋','📚','🍳','🍷','🧺','🔥','🥫'];
+const ENTR=8;
+const fl=i=>i>>2,co=i=>i&3;
+const STAIRS=[[0,4],[4,8],[11,15]];
+const MOVE=RN.map((_,i)=>{const a=[];if(co(i)>0)a.push(i-1);if(co(i)<3)a.push(i+1);for(const [x,y] of STAIRS){if(x===i)a.push(y);if(y===i)a.push(x);}return a;});
+const NEAR=RN.map((_,i)=>{const a=[];if(co(i)>0)a.push(i-1);if(co(i)<3)a.push(i+1);if(i>=4)a.push(i-4);if(i<12)a.push(i+4);return a;});
+const DIST=RN.map((_,i)=>{const d=RN.map(()=>99);d[i]=0;const q=[i];while(q.length){const x=q.shift();for(const y of MOVE[x])if(d[y]>d[x]+1){d[y]=d[x]+1;q.push(y);}}return d;});
+function stepTo(a,b){if(a===b)return a;return MOVE[a].slice().sort((x,y)=>DIST[x][b]-DIST[y][b])[0];}
+
+/* ---------- oggetti: stanza|nome|emoji|canale|portata|natura|tipo|paura|superst|esito ---------- */
+const OBJ=`0|Passi sulle travi|👣|S|2|a|i|10|2|Passi pesanti, proprio sopra le teste.
+0|Lucernario che sbatte|🪟|S|1|a|i|8|1|Il lucernario sbatte nel vento.
+0|Bambola sulla trave|🪆|A|0|i|p|14|18|Una bambola seduta sulla trave, dove prima non c'era.
+1|Baule che si richiude|🧳|S|1|a|i|9|3|Il coperchio di un baule si richiude con un tonfo.
+1|Abito da sposa che respira|👗|M|0|i|i|16|20|L'abito da sposa sul manichino si gonfia, come se respirasse.
+1|Carillon|🎶|S|1|i|t|12|14|Un carillon riparte da solo appena qualcuno entra.
+2|Cavallo a dondolo|🐴|M|0|i|i|12|14|Il cavallo a dondolo si muove avanti e indietro. Nessuno lo spinge.
+2|Risata di bambino|👶|S|1|i|i|13|16|Una risata di bambino, piccola, in una stanza vuota.
+2|Ninnananna|🎵|S|1|i|t|14|18|Qualcuno canticchia una ninnananna appena entri.
+3|Pila di sedie che crolla|🪑|S|2|a|i|12|1|Una pila di sedie crolla con un fracasso enorme.
+3|Ritratto girato|🖼|A|0|i|p|10|15|I ritratti di famiglia sono tutti girati verso il muro.
+4|Passi nel corridoio|👣|S|1|a|i|9|4|Passi lenti nel corridoio. Si fermano davanti a una porta.
+4|Porta che sbatte|🚪|S|2|a|i|11|1|Una porta sbatte, forte.
+4|Lampadina che sfarfalla|💡|L|0|a|i|7|2|La lampadina sfarfalla e si spegne.
+4|Figura in fondo al corridoio|👤|A|0|i|i|18|22|In fondo al corridoio, per un istante, una figura immobile.
+5|Coperte tirate|🛏|M|0|i|i|18|16|Le coperte scivolano giù dal letto, tirate da qualcosa.
+5|Sagoma nello specchio|🪞|A|0|i|i|16|22|Nello specchio dell'armadio c'è qualcuno in più.
+5|Sveglia delle tre|⏰|S|1|a|t|10|3|La sveglia trilla quando qualcuno entra. Segna le tre.
+5|Armadio che si apre|🚪|M|0|a|t|10|3|L'anta dell'armadio si apre piano, appena entri.
+6|Trenino che parte|🚂|S|1|a|i|8|4|Il trenino elettrico parte da solo e fa il giro.
+6|Orsacchiotto spostato|🧸|M|0|i|p|8|14|L'orsacchiotto adesso è seduto sulla sedia, rivolto al letto.
+6|Lavagnetta: VATTENE|✍|A|0|i|p|12|22|Sulla lavagnetta qualcuno ha scritto: VATTENE.
+6|Sussurro sotto il letto|🫢|S|0|i|t|16|18|Un sussurro da sotto il letto, appena qualcuno si avvicina.
+7|Sciacquone|🚽|S|1|a|i|6|1|Lo sciacquone, a vuoto.
+7|Saponetta che galleggia|🧼|M|0|i|i|8|18|La saponetta si alza dal lavandino e galleggia a mezz'aria.
+7|Scritta sullo specchio|🪞|A|0|i|p|14|22|Sullo specchio appannato compare una scritta: È CASA MIA.
+7|Acqua gelida|🚿|M|0|a|i|6|3|Dal rubinetto dell'acqua calda esce acqua gelida.
+8|Telefono che squilla|☎|S|2|a|i|9|3|Il telefono squilla. Dall'altra parte, solo un respiro.
+8|Pendola al contrario|🕰|M|0|i|p|10|16|Le lancette della pendola girano all'indietro.
+8|Portone che si spalanca|🚪|S|1|a|i|12|2|Il portone si spalanca sulla nebbia.
+8|Linea muta|📵|S|0|a|m|0|0|Il filo del telefono si fa muto.
+9|Radio: una voce|📻|S|1|i|i|10|14|La radio, spenta, parla con una voce di trent'anni fa.
+9|Lampadario che oscilla|🕯|L|0|a|i|9|3|Il lampadario oscilla. Le luci tremano.
+9|Grammofono|🎙|S|2|a|i|8|4|Il grammofono parte con un valzer, fortissimo.
+9|Sedia a dondolo|🪑|M|0|i|t|13|15|La sedia a dondolo comincia a dondolare quando qualcuno entra.
+9|Quadro storto|🖼|M|0|a|p|6|4|Il quadro sopra il camino è storto.
+10|Libro che cade|📕|S|0|a|i|7|2|Un libro cade dallo scaffale.
+10|Libri che si sfilano|📚|M|0|i|i|12|15|I libri si sfilano dallo scaffale uno dopo l'altro, in fila.
+10|Pagina con un nome|📜|A|0|i|p|10|20|Sul leggio, un libro aperto: una pagina con il nome di chi la legge.
+10|Candela che si spegne|🕯|L|0|a|i|8|3|Tutte le candele si spengono insieme.
+11|Patata che rotola|🥔|M|0|a|i|3|1|Una patata rotola giù dal tavolo.
+11|Piatti che cadono|🍽|S|1|a|i|10|1|Una pila di piatti va in frantumi.
+11|Posate che levitano|🍴|M|0|i|i|14|20|Le posate si alzano dal cassetto e restano sospese.
+11|Fornello che si accende|🔥|L|0|a|t|10|4|Il fornello si accende da solo, appena qualcuno entra.
+12|Bottiglie che tintinnano|🍾|S|1|a|i|6|2|Le bottiglie tintinnano sugli scaffali.
+12|Lamento dal muro|😮‍💨|S|2|i|i|12|12|Un lamento lungo, dentro il muro.
+12|Botte che rotola|🛢|S|1|a|i|8|1|Una botte rotola sul pavimento di pietra.
+13|Lenzuolo con una sagoma|👻|A|0|i|i|16|18|Un lenzuolo steso prende la forma di qualcuno.
+13|Mangano che gira|⚙|M|0|a|i|6|3|Il mangano gira da solo, cigolando.
+14|Caldaia che rimbomba|♨|S|2|a|i|9|0|La caldaia rimbomba come un tamburo.
+14|Salta la corrente|⚡|L|3|a|i|8|2|Salta la corrente in tutta la casa.
+15|Barattoli che si aprono|🫙|S|0|a|i|5|2|I barattoli si svitano da soli.
+15|Impronte nella farina|🐾|A|0|i|p|10|14|Nella farina rovesciata, impronte di piedi nudi.`.split('\n').map((l,id)=>{const [r,n,e,ch,por,nat,t,f,s,x]=l.split('|');return{id,r:+r,n,e,ch,por:+por,nat,t,f:+f,s:+s,x};});
+const CHN={S:'🔊 suono',L:'💡 luce',M:'✋ movimento',A:'👁 apparizione'};
+const POR=['solo qui','anche vicino','tutto il piano','tutta la casa'];
+const TIP={i:'subito',p:'lascia il segno',t:'trappola',m:'speciale'};
+
+/* ---------- la famiglia ---------- */
+const ROLES={
+ padre:{N:'Padre',n:'il padre',ic:'👨',r:[[0,9,'legge il giornale'],[8,10,'fuma la pipa'],[14,7,'si fa la barba'],[16,5,'dorme']]},
+ madre:{N:'Madre',n:'la madre',ic:'👩',r:[[0,11,'riordina la cucina'],[4,9,'lavora a maglia'],[12,6,'rimbocca le coperte'],[14,5,'dorme']]},
+ figlio:{N:'Figlio',n:'il figlio',ic:'🧒',r:[[0,6,'gioca col trenino'],[5,2,'esplora la soffitta'],[9,6,'dorme']]},
+ figlia:{N:'Figlia',n:'la figlia',ic:'👧',r:[[0,9,'ascolta la radio'],[6,7,'fa il bagno'],[10,6,'legge sotto le coperte'],[14,6,'dorme']]},
+ nonna:{N:'Nonna',n:'la nonna',ic:'👵',r:[[0,11,'prepara la camomilla'],[3,9,'fa un solitario'],[11,2,'dorme']]},
+ nonno:{N:'Nonno',n:'il nonno',ic:'👴',r:[[0,10,'legge'],[5,12,'sceglie il vino in cantina'],[8,9,'ascolta la radio'],[13,2,'dorme']]}};
+const ARCH={
+ scettico:{n:'scettico',fm:1,sm:.5,inv:50},
+ apprensivo:{n:'apprensivo',fm:1.4,sm:1,inv:99},
+ superstizioso:{n:'superstizioso',fm:1,sm:1.5,inv:99},
+ coraggioso:{n:'coraggioso',fm:.6,sm:1,inv:35},
+ suggestionabile:{n:'suggestionabile',fm:1.3,sm:1.3,inv:99},
+ curioso:{n:'curioso',fm:.9,sm:1.1,inv:35}};
+const TURNS=32,START=22*60,STEP=15;
+const clock=t=>{const m=(START+t*STEP)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+const T={FLEE_F:78,FLEE_S:65,PAN_F:88,PAN_S:50,PRI_S:60,PRI_F:35,COMP:40,MIX:.2,DECAY:3,URLO:12,PFADE:6,WF:1.5,WS:1};
+
+let S=null,DAILY=0;
+function newGame(n){seed(n*7919+13);DAILY=n;
+ const roles=Object.keys(ROLES).sort(()=>rnd()-.5).slice(0,4);const arcs=Object.keys(ARCH).sort(()=>rnd()-.5);
+ const P=roles.map((ro,i)=>{const a=arcs[i];const rt=ROLES[ro].r.map(([t,r,x],k)=>[k?Math.max(1,t+R(3)-1):0,r,x]);
+  let F=5+R(15),Sp=5+R(25);if(a==='superstizioso')Sp+=20;if(a==='scettico')Sp=Math.max(0,Sp-10);
+  return{id:i,ro,a,F,S:Sp,room:rt[0][1],rt,fled:false,h:{S:0,L:0,M:0,A:0},st:'normale',last:null,awake:0,perc:false,moved:false,seenM:[]};});
+ S={turn:0,P,cat:rnd()<.55?R(16):-1,dark:RN.map(()=>0),marks:[],traps:{},pr:{ph:0,c:-1,t:0,travel:5+R(4)},mutes:2,pres:RN.map(()=>0),pxp:RN.map(()=>0),plast:RN.map(()=>0),urla:0,catPos:false,gelo:0,lastO:null,r:(n*2654435761)>>>0,log:[],over:false,res:null,fledPts:0,used:{}};
+ S.P.forEach(p=>decide(p));
+ S.log=['Sono le dieci di sera. La famiglia si gode la sua prima notte nella villa. Tocca una stanza.'];
+}
+function grnd(){S.r=(Math.imul(S.r,1103515245)+12345)>>>0;return S.r/4294967296;}
+const alive=()=>S.P.filter(p=>!p.fled);
+const nm=p=>ROLES[p.ro].N;
+const FEM={madre:1,figlia:1,nonna:1};const an=p=>{const n=ARCH[p.a].n;return FEM[p.ro]&&n!=='suggestionabile'?n.replace(/o$/,'a'):n;};
+function routine(p){let cur=p.rt[0];for(const e of p.rt)if(S.turn>=e[0])cur=e;return cur;}
+
+/* ---------- decisioni ---------- */
+function decide(p){if(p.fled)return;const A=ARCH[p.a];
+ if(p.F>=T.PAN_F&&p.S>=T.PAN_S)p.st='panico';
+ else if(p.F>=T.FLEE_F&&p.S>=T.FLEE_S)p.st='fuga';
+ else if(p.S>=T.PRI_S&&p.F<=T.PRI_F&&S.pr.ph===0)p.st='prete';
+ else if(p.last!=null&&p.S<40&&p.F>=Math.min(50,A.inv))p.st='indaga';
+ else if(p.F>=T.COMP)p.st='compagnia';
+ else p.st='normale';
+ const rt=routine(p);p.sleep=p.st==='normale'&&rt[2]==='dorme'&&p.room===rt[1]&&S.turn>=p.awake;
+}
+function allReady(){return alive().every(q=>q.st==='fuga'||q.st==='panico');}
+function target(p){
+ if(p.callT>S.turn&&p.st!=='prete')return p.callR;
+ if(p.st==='panico'&&!allReady()){const o=alive().filter(q=>q!==p&&q.st!=='fuga'&&q.st!=='panico');if(o.length){o.sort((a,b)=>DIST[p.room][a.room]-DIST[p.room][b.room]);return o[0].room;}}
+ if(p.st==='panico'||p.st==='fuga'||p.st==='prete')return ENTR;
+ if(p.st==='indaga')return p.last;
+ if(p.st==='compagnia'){const o=alive().filter(q=>q!==p);if(!o.length||o.some(q=>q.room===p.room))return p.room;
+  o.sort((a,b)=>DIST[p.room][a.room]-DIST[p.room][b.room]);return o[0].room;}
+ if(S.turn<p.awake)return p.room;
+ return routine(p)[1];
+}
+function intent(p){if(p.fled)return'Fuggito nella nebbia';
+ const rt=routine(p);
+ switch(p.st){
+  case'panico':return allReady()?'Corre al portone':'Nel panico: corre a cercare gli altri';
+  case'fuga':return p.room===ENTR?'All\'ingresso, aspetta gli altri per andarsene':'Vuole andarsene: va all\'ingresso';
+  case'prete':return p.room===ENTR?'⚠ Sta per chiamare il prete':'⚠ Va al telefono: vuole chiamare il prete';
+  case'indaga':return'Va a controllare: '+RN[p.last].toLowerCase();
+  case'compagnia':return alive().some(q=>q!==p&&q.room===p.room)?'Non vuole restare da solo':'Cerca qualcuno della famiglia';
+ }
+ if(p.sleep)return'Dorme';
+ if(p.callT>S.turn)return(FEM[p.ro]?'Chiamata':'Chiamato')+' per nome: va in '+RS[p.callR].toLowerCase();
+ if(S.turn<p.awake)return'Sveglio, in ascolto';
+ return p.room===rt[1]?cap(rt[2]):'Va in '+RN[rt[1]].toLowerCase();
+}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ---------- percezione ---------- */
+function factor(p,o,room){if(p.fled)return 0;let f=0;
+ if(o.por===3)f=p.room===room?1:.6;
+ else if(p.room===room)f=1;
+ else if(o.ch==='S'&&o.por>=1&&NEAR[room].includes(p.room))f=.5;
+ else if(o.ch==='S'&&o.por>=2&&fl(p.room)===fl(room))f=.35;
+ else if(S.pres[room]>=3&&NEAR[room].includes(p.room))f=.5;
+ if(p.sleep)f*=o.ch==='S'?.6:(p.room===room&&o.ch==='M'?.8:0);
+ return f;}
+function arrow(d){return d<1.5?'':d<6?'↑':d<12?'↑↑':'↑↑↑'}
+function quote(p,o,kind,dF,dS){const A=p.a;
+ if(kind==='cat')return'«Sarà stato il gatto.»';
+ if(kind==='skep')return A==='scettico'?'«Spifferi. Questa casa è piena di spifferi.»':'«'+nm(S.P.find(q=>q.a==='scettico'))+' dice che sono gli spifferi.»';
+ if(dS>=10&&dF>=10)return['«C\'è qualcuno in questa casa!»','«Madonna santa…»','«Io qui non ci dormo.»'][p.id%3];
+ if(dS>=10)return p.a==='curioso'?'«Affascinante.»':p.a==='coraggioso'?'«Fatti vedere, se hai coraggio.»':'«Questa casa è stregata, ve lo dicevo.»';
+ if(dF>=10)return p.a==='scettico'?'«Ci sarà una spiegazione.»':'«Cos\'è stato?»';
+ if(dF>=4)return'';return'';}
+function manifest(o,room,who,eco){const lines=[];let grow=false;
+ const W=alive().map(p=>[p,factor(p,o,room)]).filter(x=>x[1]>0);
+ const here=W.filter(x=>x[1]===1).length;
+ const catHere=S.cat===room&&o.nat==='a'&&!S.catPos;
+ const skep=alive().find(q=>q.a==='scettico'&&q.room===room&&!q.sleep&&q.S<40)&&o.nat==='a';
+ for(const [p,fac] of W){if(who!=null&&p!==who&&fac<1)continue;
+  const A=ARCH[p.a];const hab=eco?1:1/(1+.45*p.h[o.ch]);const dark=(S.dark[p.room]>0?1.3:1)*(S.pres[room]>=3?1.5:1);let dF,dS,kind='';
+  if(o.nat==='a'){dF=o.f*A.fm*hab*fac*dark*(1+p.F/120);dS=o.s*A.sm*hab*fac;if(catHere&&fac===1){dF*=.5;dS=0;kind='cat';}else if(skep&&fac===1){dS=0;kind='skep';}}
+  else{dF=o.f*A.fm*hab*fac*dark*(.4+p.F/70);dS=o.s*A.sm*hab*fac*(here>=2&&fac===1?1.3:1)*(S.catPos&&S.cat===room?1.3:1);}
+  const F0=p.F;p.F=Math.min(100,p.F+dF);p.S=Math.min(100,p.S+dS);if(!eco)p.h[o.ch]+=fac;if(fac===1&&dF+dS>4)grow=true;
+  if(dF>=T.URLO&&S.urla<9){S.urla++;lines.push(`<span style="color:#ffd890">😱 ${nm(p)} urla. +1 urlo</span>`);}if(dF+dS>1.5)p.perc=true;
+  if(dF>3&&fac<1||dF>6)p.last=room;
+  if(p.sleep&&dF>3){p.sleep=false;p.awake=S.turn+3;}
+  const a1=arrow(dF),a2=arrow(dS);
+  if(a1||a2)lines.push(`<b>${nm(p)}</b>${fac<1?' (dall\'altra stanza)':''}: ${a1?'<span style="color:#ff8a7e">paura '+a1+'</span>':''}${a1&&a2?', ':''}${a2?'<span style="color:#cfaaff">superstizione '+a2+'</span>':''} <span class="q">${quote(p,o,kind,dF,dS)}</span>`);
+  else if(fac>0&&p.h[o.ch]>3)lines.push(`<b>${nm(p)}</b> ci fa appena caso. Si sta abituando.`);
+ }
+ if(!lines.length)lines.push('<span style="color:#7f899b">Nessuno se ne accorge.</span>');
+ if(grow){S.plast[room]=S.turn;if(S.pres[room]<3)S.pxp[room]++;}
+ if(grow&&S.pres[room]<3&&S.pxp[room]>=PXP[S.pres[room]+1]){S.pres[room]++;lines.push(`<span style="color:#cfaaff">${['','❄ '+RS[room]+': un freddo che non se ne va.','🫧 '+RS[room]+': ora la stanza sussurra da sola.','🕯 '+RS[room]+' è tua.'][S.pres[room]]}</span>`);}
+ return lines;}
+
+/* ---------- azione del fantasma ---------- */
+function canUse(o){if(o.t==='p'&&S.marks.some(m=>m.o===o.id))return false;if(o.t==='t'&&S.traps[o.r]!=null)return false;
+ if(o.t==='m')return S.pr.ph===1&&S.mutes>0;return true;}
+const PXP=[0,1,3,6];
+const POW={call:2,cat:2,eco:1,gelo:3};
+function power(k,room,pid){if(S.over||S.urla<POW[k])return;S.log=[];S.P.forEach(p=>p.perc=false);S.urla-=POW[k];
+ if(k==='call'){const p=S.P[pid];p.callR=room;p.callT=S.turn+3;p.S=Math.min(100,p.S+4);p.F=Math.min(100,p.F+3);p.perc=true;if(p.sleep){p.sleep=false;p.awake=S.turn+3;}
+  S.log.push(`🗣 Una voce, da ${RS[room].toLowerCase()}, chiama ${ROLES[p.ro].n} per nome. <span class="q">«Chi è?»</span>`);}
+ if(k==='cat'){S.catPos=true;S.cat=room;S.log.push(`🐈 Il gatto si ferma, ti guarda e ti segue in ${RS[room].toLowerCase()}. Da adesso è tuo: niente più «sarà stato il gatto».`);}
+ if(k==='eco'){const o=OBJ[S.lastO];S.log.push(`🔁 Eco, in ${RS[room].toLowerCase()}: ${o.x}`);S.log.push(...manifest(o,room,null,true));}
+ if(k==='gelo'){S.gelo=3;S.log.push('❄ Un gelo improvviso entra nelle ossa della casa. Per tre quarti d\'ora nessuno si calma.');}
+ tick();}
+function act(oid){if(S.over)return;const o=OBJ[oid];if(!canUse(o))return;S.log=[];S.P.forEach(p=>p.perc=false);if(o.t!=='m')S.lastO=o.id;
+ if(o.t==='m'){S.mutes--;const c=S.P[S.pr.c];S.pr.ph=0;S.pr.c=-1;c.F=Math.min(100,c.F+10);c.S=Math.min(100,c.S+6);
+  S.log.push(`📵 ${o.x} ${nm(c)} riattacca e riprova più tardi. <span class="q">«Pronto? Pronto?!»</span>`);c.perc=true;}
+ else if(o.t==='t'){S.traps[o.r]=o.id;S.log.push(`🕸 Prepari una trappola in ${RN[o.r].toLowerCase()}: ${o.n.toLowerCase()}. Scatta quando qualcuno entra.`);}
+ else{S.log.push(`${o.e} ${o.x}`);
+  if(o.id===OBJ.findIndex(x=>x.n==='Salta la corrente'))S.dark=S.dark.map(()=>4);else if(o.ch==='L')S.dark[o.r]=4;
+  if(o.t==='p')S.marks.push({o:o.id,r:o.r,seen:alive().filter(p=>p.room===o.r).map(p=>p.id)});
+  S.log.push(...manifest(o,o.r));}
+ S.used[o.id]=(S.used[o.id]||0)+1;
+ tick();}
+function wait(){if(S.over)return;S.log=['Aspetti, tra le travi.'];S.P.forEach(p=>p.perc=false);tick();}
+
+/* ---------- il tempo passa ---------- */
+function tick(){
+ // movimento
+ for(const p of alive()){p.moved=false;const t=target(p);if(t!==p.room){p.room=stepTo(p.room,t);p.moved=true;}}
+ // gatto
+ if(S.cat>=0&&!S.catPos&&grnd()<.5){const a=MOVE[S.cat];S.cat=a[Math.floor(grnd()*a.length)];}
+ // trappole e segni
+ for(const p of alive()){if(!p.moved)continue;
+  const tr=S.traps[p.room];if(tr!=null){delete S.traps[p.room];const o=OBJ[tr];S.log.push(`🕸 ${o.e} ${o.x}`);S.log.push(...manifest(o,p.room));}
+  for(const m of S.marks)if(m.r===p.room&&!m.seen.includes(p.id)){m.seen.push(p.id);const o=OBJ[m.o];S.log.push(`${o.e} ${nm(p)} entra e vede: ${o.n.toLowerCase()}.`);S.log.push(...manifest(o,p.room,p));}}
+ // indagini
+ for(const p of alive())if(p.st==='indaga'&&p.room===p.last){const ex=['gli spifferi','i tubi vecchi','la caldaia','un topo','la casa che si assesta','il vento in soffitta'][Math.floor(grnd()*6)];
+  p.S=Math.max(0,p.S-10);p.F=Math.max(0,p.F-8);const pz=S.pres[p.room];S.pres[p.room]=0;S.pxp[p.room]=0;for(const q of alive())if(q!==p&&q.room===p.room)q.S=Math.max(0,q.S-5);
+  const nm0=S.marks.filter(m=>m.r===p.room).length;S.marks=S.marks.filter(m=>m.r!==p.room);S.dark[p.room]=0;p.last=null;
+  S.log.push(`🔦 ${nm(p)} controlla ${RN[p.room].toLowerCase()}, accende la luce${nm0?' e rimette tutto a posto':''}${pz?'. La stanza torna normale':''}. <span class="q">«Erano ${ex}.»</span>`);}
+ // sussurri
+ for(const p of alive())if(S.pres[p.room]>=2){const A=ARCH[p.a];const hb=1/(1+.3*p.h.S);p.F=Math.min(100,p.F+T.WF*A.fm*hb);p.S=Math.min(100,p.S+T.WS*A.sm*hb);p.h.S+=.3;}
+ // contagio
+ const groups={};for(const p of alive())if(!p.sleep)(groups[p.room]=groups[p.room]||[]).push(p);
+ for(const g of Object.values(groups))if(g.length>1){const mF=g.reduce((a,p)=>a+p.F,0)/g.length,mS=g.reduce((a,p)=>a+p.S,0)/g.length;
+  for(const p of g){p.F+=(mF-p.F)*T.MIX;p.S+=(mS-p.S)*T.MIX;}}
+ // la paura passa
+ for(const p of alive()){if(!p.perc&&!S.gelo&&S.pres[p.room]<1)p.F=Math.max(0,p.F-(p.sleep?3:T.DECAY));for(const k in p.h)p.h[k]*=.9;}
+ S.dark=S.dark.map(d=>Math.max(0,d-1));if(S.gelo)S.gelo--;
+ for(let i=0;i<16;i++)if(S.pres[i]&&S.turn-S.plast[i]>=T.PFADE){S.pres[i]--;S.pxp[i]=PXP[S.pres[i]];S.plast[i]=S.turn;S.log.push(`<span style="color:#8a7fa0">${RS[i]}: la presenza si affievolisce.</span>`);}
+ // fughe
+ const al=alive();
+ if(al.length&&al.every(p=>(p.st==='fuga'||p.st==='panico')&&p.room===ENTR)){for(const p of al){p.fled=true;S.fledPts+=40;}S.log.push(`<span class="w">🚗 La famiglia carica la macchina e se ne va nella nebbia. La villa è di nuovo tua.</span>`);}
+ // il prete
+ const pr=S.pr;
+ if(pr.ph===1){const c=S.P[pr.c];if(c.fled||c.st!=='prete'||c.room!==ENTR){pr.ph=0;pr.c=-1;}else{pr.ph=2;pr.t=pr.travel;S.log.push(`<span class="w">⛪ ${nm(c)} ha chiamato il parroco. Arriva tra ${pr.t} quarti d'ora.</span>`);}}
+ else if(pr.ph===2){pr.t--;if(pr.t<=0){pr.ph=3;pr.t=3;S.log.push('<span class="w">⛪ Il parroco è alla porta, con l\'acqua santa. Comincia la benedizione.</span>');}}
+ else if(pr.ph===3){pr.t--;if(pr.t<=0)return finish('prete');}
+ S.turn++;
+ for(const p of alive())decide(p);
+ if(pr.ph===0){const c=alive().find(p=>p.st==='prete'&&p.room===ENTR);if(c){pr.ph=1;pr.c=c.id;S.log.push(`<span class="w">☎ ${nm(c)} alza la cornetta e compone il numero della parrocchia…</span>`);}}
+ if(!alive().length)return finish('fuga');
+ if(S.turn>=TURNS)return finish('alba');
+}
+function score(){let s=S.fledPts;if(S.res==='fuga')s+=4*(TURNS-S.turn);
+ if(S.res==='alba')for(const p of alive())s+=Math.floor((Math.min(p.F,100)+Math.min(p.S,100))/20);
+ if(S.res==='prete')s=Math.floor(s/2);return Math.round(s);}
+const TITLES=[[0,'Spiffero incompetente'],[10,'Rumore nelle tubature'],[25,'Presenza sospetta'],[45,'Fantasma occasionale'],[160,'Poltergeist professionista'],[190,'Terrore della villa'],[215,'Immobile invendibile']];
+function finish(r){S.over=true;S.res=r;S.score=score();if(typeof document!=='undefined'&&!window._sim)setTimeout(showEnd,500);}
+
+/* ---------- interfaccia ---------- */
+const $=id=>document.getElementById(id);let SEL=null,PICK=null;
+function render(){if(typeof document==='undefined')return;
+ $('clock').textContent=S.over?'06:00':clock(S.turn);$('left').textContent=`ancora ${TURNS-S.turn} quarti d'ora`;$('urla').textContent='😱 '+S.urla;$('urla').title='urla da spendere';$('ph').textContent=S.turn<8?'Sera':S.turn<24?'Notte fonda':'Verso l\'alba';
+ const pr=S.pr,pb=$('prete');
+ pb.style.cssText+='display:flex;gap:8px;align-items:center';
+ if(pr.ph===1){pb.style.display='block';pb.textContent=`☎ ${nm(S.P[pr.c])} sta chiamando il prete! Tocca l'ingresso: Linea muta (${S.mutes} rimaste).`;}
+ else if(pr.ph===2){pb.style.display='block';pb.textContent=`⛪ Il prete arriva tra ${pr.t} quarti d'ora. Falli fuggire prima.`;}
+ else if(pr.ph===3){pb.style.display='block';pb.textContent=`⛪ Il prete benedice la casa: ${pr.t} quarti d'ora e sei scacciato.`;}
+ else pb.style.display='none';
+ const F=$('fam');F.style.gridTemplateColumns=`repeat(${S.P.length},1fr)`;
+ F.innerHTML=S.P.map(p=>{const cls=p.fled?'out':p.st==='prete'?'warn':(p.st==='fuga'||p.st==='panico')?'go':'';
+  return`<div class="pc ${cls}"><div class="nm"><img src="art/p_${p.ro}.webp" style="width:18px;height:18px;border-radius:50%">${nm(p)}</div><div class="ar">${an(p)}</div>
+  <div class="bar f"><i style="width:${p.F}%"></i><em style="left:${T.FLEE_F}%"></em></div><div class="bar s"><i style="width:${p.S}%"></i><em style="left:${T.PRI_S}%"></em></div>
+  <div class="in">${intent(p)}</div></div>`;}).join('');
+ // casa
+ const W=372,RW=92,RH=96,LH=14,top=2;let s=`<svg viewBox="0 0 ${W} ${4*(RH+LH)+top}" xmlns="http://www.w3.org/2000/svg">`;
+ for(let f=0;f<4;f++){const y=top+f*(RH+LH);s+=`<text x="2" y="${y+10}" font-size="9" fill="#7f899b" letter-spacing="1.5">${FLOORS[f].toUpperCase()}</text>`;
+  for(let c=0;c<4;c++){const i=f*4+c,x=c*(RW+1),yy=y+LH;const dk=S.dark[i]>0;const hasP=alive().some(p=>p.room===i);
+   s+=`<clipPath id="rc${i}"><rect x="${x}" y="${yy}" width="${RW}" height="${RH}" rx="6"/></clipPath><image href="art/r${i}.webp" x="${x}" y="${yy}" width="${RW}" height="${RH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#rc${i})"/>`;
+   s+=`<rect x="${x}" y="${yy}" width="${RW}" height="${RH}" rx="6" fill="#05040a" fill-opacity="${dk?.78:hasP?.12:.45}"/>`;
+   s+=`<rect x="${x}" y="${yy}" width="${RW}" height="18" fill="#05040a" fill-opacity=".55" clip-path="url(#rc${i})"/>`;
+   const pz=S.pres[i];if(pz)s+=`<rect x="${x}" y="${yy}" width="${RW}" height="${RH}" rx="6" fill="#8a5cff" fill-opacity="${[0,.10,.2,.32][pz]}" stroke="${pz>=3?'#b88cff':'none'}" stroke-width="2"/>`;
+   s+=`<text x="${x+5}" y="${yy+13}" font-size="9.5" fill="#bdb6c8">${RI[i]} ${RS[i]}</text>`;
+   if(pz)s+=`<text x="${x+RW-5}" y="${yy+26}" text-anchor="end" font-size="10" fill="#d9c2ff">${'❄🫧🕯'.match(/./gu).slice(0,pz).join('')}</text>`;
+   const ps=alive().filter(p=>p.room===i);ps.forEach((p,k)=>{const px=x+16+(k%3)*28,py=yy+38+Math.floor(k/3)*28;
+    const col=p.st==='prete'?'#ff5a4e':(p.st==='fuga'||p.st==='panico')?'#7fd0a0':p.sleep?'#555':'#c9b892';
+    s+=`<clipPath id="pc${p.id}"><circle cx="${px}" cy="${py}" r="13"/></clipPath><circle cx="${px}" cy="${py}" r="14" fill="#0e0c12" stroke="${col}" stroke-width="2.5"/><image href="art/p_${p.ro}.webp" x="${px-13}" y="${py-13}" width="26" height="26" clip-path="url(#pc${p.id})" ${p.sleep?'opacity=".5"':''}/>`;if(p.sleep)s+=`<text x="${px+9}" y="${py-8}" font-size="9" fill="#aaa">z</text>`;});
+   if(S.cat===i)s+=`<clipPath id="cc"><circle cx="${x+RW-13}" cy="${yy+RH-13}" r="9"/></clipPath><circle cx="${x+RW-13}" cy="${yy+RH-13}" r="10" fill="#000" stroke="${S.catPos?'#b88cff':'#888'}" stroke-width="1.5"/><image href="art/p_gatto.webp" x="${x+RW-22}" y="${yy+RH-22}" width="18" height="18" clip-path="url(#cc)"/>`;
+   let ix=x+5;for(const m of S.marks.filter(m=>m.r===i)){s+=`<text x="${ix}" y="${yy+RH-7}" font-size="12">${OBJ[m.o].e}</text>`;ix+=16;}
+   if(S.traps[i]!=null)s+=`<text x="${x+RW-34}" y="${yy+RH-8}" font-size="12">🕸</text>`;
+   if(dk)s+=`<text x="${x+RW-14}" y="${yy+13}" font-size="10">🌑</text>`;
+   s+=`<rect class="rm" data-r="${i}" x="${x}" y="${yy}" width="${RW}" height="${RH}" rx="6" fill="transparent" stroke="${SEL===i?'#f3c76a':S.pr.ph&&i===ENTR?'#ff5a4e':'#3a3448'}" stroke-width="${SEL===i?2.5:1.2}"/>`;}}
+ s+='</svg>';$('house').innerHTML=s;
+ $('house').querySelectorAll('.rm').forEach(el=>el.onclick=()=>openRoom(+el.dataset.r));
+ $('msg').innerHTML=S.log.map(l=>`<div>${l}</div>`).join('');$('msg').scrollTop=0;
+ $('bWait').disabled=S.over;
+}
+function openRoom(i){if(S.over)return;SEL=i;PICK=null;render();
+ $('shT').textContent=RI[i]+' '+RN[i];$('shI').style.backgroundImage=`linear-gradient(180deg,transparent 40%,#100e14),url(art/r${i}.webp)`;
+ const ps=alive().filter(p=>p.room===i);
+ $('shW').textContent=(ps.length?ps.map(p=>nm(p)+(p.sleep?' (dorme)':'')).join(', '):'Nessuno')+(S.cat===i?' · il gatto':'')+(S.dark[i]?' · al buio':'');
+ $('shO').innerHTML=OBJ.filter(o=>o.r===i).map(o=>{const ok=canUse(o);const u=S.used[o.id]||0;
+  return`<button class="ob" data-o="${o.id}" ${ok?'':'disabled'}><div class="e">${o.e}</div><div class="t">${o.n}</div><div class="ch">
+  ${o.t==='m'?'<span class="tr">ferma la telefonata</span>':`<span>${CHN[o.ch]}</span><span>${POR[o.por]}</span><span class="${o.nat}">${o.nat==='i'?'inequivocabile':'ambiguo'}</span>${o.t!=='i'?`<span class="${o.t==='p'?'p':'tr'}">${TIP[o.t]}</span>`:''}${u?`<span>già fatto ${u}×</span>`:''}`}</div></button>`;}).join('');
+ const pw=[];const lv=['','❄ freddo: qui la paura non cala','🫧 sussurra: spaventa da sola chi c\'è','🕯 tua: fenomeni ×1,5, si vedono dalle vicine'];
+ if(S.pres[i])$('shW').innerHTML+=`<br><span style="color:#d9c2ff">${lv[S.pres[i]]}</span>`;
+ for(const p of alive())if(p.room!==i)pw.push([`call:${p.id}`,'🗣',`Chiama ${ROLES[p.ro].n} qui`,POW.call,'lo attiri qui per tre quarti d\'ora']);
+ if(!S.catPos&&S.cat>=0)pw.push(['cat','🐈','Prendi il gatto',POW.cat,'viene qui, ti segue e non fa più da scusa']);
+ if(S.lastO!=null&&OBJ[S.lastO].r!==i)pw.push(['eco','🔁','Eco: '+OBJ[S.lastO].n.toLowerCase(),POW.eco,'ripeti l\'ultimo fenomeno qui, senza assuefazione']);
+ pw.push(['gelo','❄','Notte gelida',POW.gelo,'per 3 turni nessuno si calma, in tutta la casa']);
+ $('shO').innerHTML=`<div style="grid-column:1/-1;font-size:11px;letter-spacing:.1em;color:#ffd890;margin-top:2px">POTERI · hai ${S.urla} 😱</div>`+pw.map(([k,e,n,c,d])=>`<button class="ob" data-p="${k}" ${S.urla<c?'disabled':''}><div class="e">${e}</div><div class="t">${n}</div><div class="ch"><span class="tr">${c} 😱</span><span>${d}</span></div></button>`).join('')+`<div style="grid-column:1/-1;font-size:11px;letter-spacing:.1em;color:#9aa3b2;margin-top:4px">OGGETTI</div>`+$('shO').innerHTML;
+ $('shO').querySelectorAll('.ob').forEach(b=>b.onclick=()=>{PICK=b.dataset.p?'p:'+b.dataset.p:+b.dataset.o;$('shO').querySelectorAll('.ob').forEach(x=>x.classList.toggle('sel',x===b));$('shGo').disabled=false;});
+ $('shGo').disabled=true;$('sheet').classList.remove('hide');}
+function closeRoom(){$('sheet').classList.add('hide');SEL=null;render();}
+function showEnd(){render();const r=S.res;
+ $('eT').textContent=r==='fuga'?'La villa è tua':r==='prete'?'Esorcizzato':'Sorge il sole';
+ $('eX').textContent=r==='fuga'?`Se ne sono andati tutti alle ${clock(S.turn)}. Il cartello VENDESI tornerà presto sul cancello.`:r==='prete'?'Il parroco ha benedetto ogni stanza. Ti ritrovi a infestare un tombino in fondo alla strada. Li hai convinti troppo, e spaventati troppo poco.':`All'alba ${alive().length===S.P.length?'sono ancora tutti lì':'qualcuno è rimasto'}. Fanno colazione. Tu no.`;
+ $('eS').textContent=S.score;let t='';for(const [k,v] of TITLES)if(S.score>=k)t=v;$('eTit').textContent=t;
+ $('eD').innerHTML=S.P.map(p=>`${ROLES[p.ro].ic} ${nm(p)} (${an(p)}): ${p.fled?'fuggito':`paura ${Math.round(p.F)}, superstizione ${Math.round(p.S)}`}`).join('<br>')+(DAILY>=0?'<br><br>Notte n. '+DAILY:'');
+ $('ovEnd').classList.remove('hide');}
+if(typeof document!=='undefined'){
+ $('bDaily').onclick=()=>{newGame(todayN());$('ovCover').classList.add('hide');$('ovRules').classList.remove('hide');render();};
+ $('bRand').onclick=()=>{newGame(1000+Math.floor(Math.random()*1e6));$('ovCover').classList.add('hide');$('ovRules').classList.remove('hide');render();};
+ $('bRulesOk').onclick=()=>$('ovRules').classList.add('hide');$('help').onclick=()=>$('ovRules').classList.remove('hide');
+ $('bAgain').onclick=()=>{$('ovEnd').classList.add('hide');newGame(1000+Math.floor(Math.random()*1e6));render();};
+ $('shX').onclick=closeRoom;$('shGo').onclick=()=>{if(PICK==null)return;const o=PICK,r=SEL;$('sheet').classList.add('hide');SEL=null;if(typeof o==='string'){const [,k,pid]=o.split(':');power(k,r,pid!=null?+pid:null);}else act(o);render();};
+ $('bWait').onclick=()=>{wait();render();};
+ newGame(todayN());render();
+}
+window._new=newGame;window._S=()=>S;window._setS=x=>{S=x};window._act=act;window._wait=wait;window._OBJ=OBJ;window._canUse=canUse;window._power=power;window._POW=POW;window._T=T;
+</script>
+<script id="sh-skip">(function(){if(!/[?&]play\b/.test(location.search))return;const k='sh_rules_una-casa-da-infestare';let seen=null;try{seen=localStorage.getItem(k);localStorage.setItem(k,'1');}catch(e){}
+const c=id=>{const e=document.getElementById(id);if(e)e.click();};setTimeout(()=>{c('bDaily');if(seen)c('bRulesOk');},0);})();</script>
+</body>
+</html>
