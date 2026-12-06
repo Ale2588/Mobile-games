@@ -89,10 +89,10 @@ button:disabled{opacity:.3}
   <li><b>La paura passa</b>, piano piano. <b>La superstizione no</b>: la toglie solo chi trova una spiegazione razionale.</li>
   <li>Fenomeni <b>ambigui</b> (una porta che sbatte): spaventano, ma si possono spiegare. Fenomeni <b>inequivocabili</b> (posate che volano): convincono, e spaventano davvero solo chi ha già paura.</li>
   <li>Se nessuno sente o vede, non succede niente. I suoni passano alle stanze vicine e attraverso i soffitti.</li>
-  <li>Chi sta nella stessa stanza si contagia: la paura e la superstizione si avvicinano alla media del gruppo.</li>
+  <li>Chi sta nella stessa stanza si contagia: la paura e la superstizione si avvicinano alla media del gruppo. Ma <b>insieme ci si fa coraggio</b>: in gruppo ci si spaventa meno e ci si calma prima. Un gruppo si convince, chi è da solo si spaventa.</li>
   <li>⚠ Chi <b>crede ai fantasmi ma non ha paura</b> chiama il <b>prete</b>. Se il prete arriva e finisce la benedizione, sei scacciato.</li>
   <li>Chi ha <b>tanta paura e ci crede</b> vuole andarsene, e va ad aspettare all'ingresso. Quando tutti sono pronti, lì, la famiglia fugge.</li>
-  <li>Rifare sempre la stessa cosa annoia: ci si abitua ai rumori, alle luci, a tutto.</li>
+  <li><b>Non ripeterti.</b> Lo stesso fenomeno, rivisto, fa sempre meno effetto, e alla terza volta un fenomeno ambiguo diventa «difettoso»: la superstizione scende. Anche lo stesso tipo di fenomeno (rumori, luci…) stanca.</li>
   <li><b>La casa si risveglia.</b> Ogni stanza dove qualcuno ti vede prende <b>presenza</b>: ❄ lì la paura non cala, 🫧 la stanza sussurra da sola a chi c'è, 🕯 la stanza è tua e i fenomeni valgono di più. Chi indaga e trova una spiegazione la riporta a zero, e se la trascuri per un'ora e mezza si affievolisce.</li>
   <li><b>Urla.</b> Ogni bello spavento ti dà un 😱. Le urla comprano poteri: chiamare qualcuno per nome in una stanza, prenderti il gatto, l'eco di un fenomeno, la notte gelida.</li>
   <li>Nessuno scappa da solo: chi è nel panico corre dagli altri. Si vince solo se fugge <b>tutta</b> la famiglia, e prima è meglio.</li>
@@ -203,14 +203,14 @@ const ARCH={
  curioso:{n:'curioso',fm:.9,sm:1.1,inv:35}};
 const TURNS=32,START=22*60,STEP=15;
 const clock=t=>{const m=(START+t*STEP)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
-const T={FLEE_F:78,FLEE_S:65,PAN_F:88,PAN_S:50,PRI_S:60,PRI_F:35,COMP:40,MIX:.2,DECAY:3,URLO:12,PFADE:6,WF:1.5,WS:1};
+const T={FLEE_F:75,FLEE_S:62,PAN_F:88,PAN_S:50,PRI_S:60,PRI_F:35,COMP:40,MIX:.2,DECAY:3,URLO:12,COMF:.2,GDEC:.3,PFADE:6,WF:1.5,WS:1};
 
 let S=null,DAILY=0;
 function newGame(n){seed(n*7919+13);DAILY=n;
  const roles=Object.keys(ROLES).sort(()=>rnd()-.5).slice(0,4);const arcs=Object.keys(ARCH).sort(()=>rnd()-.5);
  const P=roles.map((ro,i)=>{const a=arcs[i];const rt=ROLES[ro].r.map(([t,r,x],k)=>[k?Math.max(1,t+R(3)-1):0,r,x]);
   let F=5+R(15),Sp=5+R(25);if(a==='superstizioso')Sp+=20;if(a==='scettico')Sp=Math.max(0,Sp-10);
-  return{id:i,ro,a,F,S:Sp,room:rt[0][1],rt,fled:false,h:{S:0,L:0,M:0,A:0},st:'normale',last:null,awake:0,perc:false,moved:false,seenM:[]};});
+  return{id:i,ro,a,F,S:Sp,room:rt[0][1],rt,fled:false,h:{S:0,L:0,M:0,A:0},so:{},st:'normale',last:null,awake:0,perc:false,moved:false,seenM:[]};});
  S={turn:0,P,cat:rnd()<.55?R(16):-1,dark:RN.map(()=>0),marks:[],traps:{},pr:{ph:0,c:-1,t:0,travel:5+R(4)},mutes:2,pres:RN.map(()=>0),pxp:RN.map(()=>0),plast:RN.map(()=>0),urla:0,catPos:false,gelo:0,lastO:null,r:(n*2654435761)>>>0,log:[],over:false,res:null,fledPts:0,used:{}};
  S.P.forEach(p=>decide(p));
  S.log=['Sono le dieci di sera. La famiglia si gode la sua prima notte nella villa. Tocca una stanza.'];
@@ -270,10 +270,12 @@ function factor(p,o,room){if(p.fled)return 0;let f=0;
 function arrow(d){return d<1.5?'':d<6?'↑':d<12?'↑↑':'↑↑↑'}
 function quote(p,o,kind,dF,dS){const A=p.a;
  if(kind==='cat')return'«Sarà stato il gatto.»';
+ if(kind==='rep')return['«Di nuovo? Sarà difettoso.»','«Ancora! Domani chiamo l\'idraulico.»','«Ci stiamo abituando, eh.»'][p.id%3];
  if(kind==='skep')return A==='scettico'?'«Spifferi. Questa casa è piena di spifferi.»':'«'+nm(S.P.find(q=>q.a==='scettico'))+' dice che sono gli spifferi.»';
  if(dS>=10&&dF>=10)return['«C\'è qualcuno in questa casa!»','«Madonna santa…»','«Io qui non ci dormo.»'][p.id%3];
  if(dS>=10)return p.a==='curioso'?'«Affascinante.»':p.a==='coraggioso'?'«Fatti vedere, se hai coraggio.»':'«Questa casa è stregata, ve lo dicevo.»';
  if(dF>=10)return p.a==='scettico'?'«Ci sarà una spiegazione.»':'«Cos\'è stato?»';
+ if(dF<4&&alive().filter(q=>q.room===p.room).length>2)return'«Tranquilli, siamo tutti qui.»';
  if(dF>=4)return'';return'';}
 function manifest(o,room,who,eco){const lines=[];let grow=false;
  const W=alive().map(p=>[p,factor(p,o,room)]).filter(x=>x[1]>0);
@@ -281,10 +283,11 @@ function manifest(o,room,who,eco){const lines=[];let grow=false;
  const catHere=S.cat===room&&o.nat==='a'&&!S.catPos;
  const skep=alive().find(q=>q.a==='scettico'&&q.room===room&&!q.sleep&&q.S<40)&&o.nat==='a';
  for(const [p,fac] of W){if(who!=null&&p!==who&&fac<1)continue;
-  const A=ARCH[p.a];const hab=eco?1:1/(1+.45*p.h[o.ch]);const dark=(S.dark[p.room]>0?1.3:1)*(S.pres[room]>=3?1.5:1);let dF,dS,kind='';
-  if(o.nat==='a'){dF=o.f*A.fm*hab*fac*dark*(1+p.F/120);dS=o.s*A.sm*hab*fac;if(catHere&&fac===1){dF*=.5;dS=0;kind='cat';}else if(skep&&fac===1){dS=0;kind='skep';}}
-  else{dF=o.f*A.fm*hab*fac*dark*(.4+p.F/70);dS=o.s*A.sm*hab*fac*(here>=2&&fac===1?1.3:1)*(S.catPos&&S.cat===room?1.3:1);}
-  const F0=p.F;p.F=Math.min(100,p.F+dF);p.S=Math.min(100,p.S+dS);if(!eco)p.h[o.ch]+=fac;if(fac===1&&dF+dS>4)grow=true;
+  const A=ARCH[p.a];const nO=p.so[o.id]||0;const grp=alive().filter(q=>q.room===p.room&&!q.sleep).length;const comf=1/(1+T.COMF*(grp-1));
+  const hab=(eco?1:1/(1+.6*p.h[o.ch]))*[1,.45,.2,.08][Math.min(nO,3)];const dark=(S.dark[p.room]>0?1.3:1)*(S.pres[room]>=3?1.5:1);let dF,dS,kind='';
+  if(o.nat==='a'){dF=o.f*A.fm*hab*fac*dark*comf*(1+p.F/120);dS=o.s*A.sm*hab*fac;if(nO>=2&&fac===1){dS=-4;kind='rep';}if(catHere&&fac===1){dF*=.5;dS=0;kind='cat';}else if(skep&&fac===1){dS=0;kind='skep';}}
+  else{dF=o.f*A.fm*hab*fac*dark*comf*(.4+p.F/70);dS=o.s*A.sm*hab*fac*(here>=2&&fac===1?1.3:1)*(S.catPos&&S.cat===room?1.3:1);}
+  if(fac>0)p.so[o.id]=nO+1;const F0=p.F;p.F=Math.min(100,p.F+dF);p.S=Math.max(0,Math.min(100,p.S+dS));if(!eco)p.h[o.ch]+=fac;if(fac===1&&dF+dS>4)grow=true;
   if(dF>=T.URLO&&S.urla<9){S.urla++;lines.push(`<span style="color:#ffd890">😱 ${nm(p)} urla. +1 urlo</span>`);}if(dF+dS>1.5)p.perc=true;
   if(dF>3&&fac<1||dF>6)p.last=room;
   if(p.sleep&&dF>3){p.sleep=false;p.awake=S.turn+3;}
@@ -343,7 +346,7 @@ function tick(){
  for(const g of Object.values(groups))if(g.length>1){const mF=g.reduce((a,p)=>a+p.F,0)/g.length,mS=g.reduce((a,p)=>a+p.S,0)/g.length;
   for(const p of g){p.F+=(mF-p.F)*T.MIX;p.S+=(mS-p.S)*T.MIX;}}
  // la paura passa
- for(const p of alive()){if(!p.perc&&!S.gelo&&S.pres[p.room]<1)p.F=Math.max(0,p.F-(p.sleep?3:T.DECAY));for(const k in p.h)p.h[k]*=.9;}
+ for(const p of alive()){if(!p.perc&&!S.gelo&&S.pres[p.room]<1){const g=alive().filter(q=>q.room===p.room&&!q.sleep).length;p.F=Math.max(0,p.F-(p.sleep?3:T.DECAY)*(1+T.GDEC*(g-1)));}for(const k in p.h)p.h[k]*=.93;}
  S.dark=S.dark.map(d=>Math.max(0,d-1));if(S.gelo)S.gelo--;
  for(let i=0;i<16;i++)if(S.pres[i]&&S.turn-S.plast[i]>=T.PFADE){S.pres[i]--;S.pxp[i]=PXP[S.pres[i]];S.plast[i]=S.turn;S.log.push(`<span style="color:#8a7fa0">${RS[i]}: la presenza si affievolisce.</span>`);}
  // fughe
