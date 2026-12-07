@@ -99,5 +99,7 @@
  "grp.ore.s": "The deepest ones. You'll often lose",
  "home.ticket": "Night #{n}",
  "home.ends": "One game a day, the same for everyone. New night in {t}.",
- "home.onehand": "one hand"
+ "home.onehand": "one hand",
+ "grp.lab": "Workshop",
+ "grp.lab.s": "Prototypes on trial: they may change or disappear"
 }

@@ -39,11 +39,11 @@
  "price": {
   "eur": 1.99
  },
- "status": "live",
+ "status": "lab",
  "lang": [
   "it"
  ],
  "new": false,
- "order": 5,
+ "order": 7,
  "group": "mezzanotte"
 }

@@ -25,8 +25,8 @@
   ]
  },
  "campaign": {
-  "it": "Ogni notte un bosco diverso. La campagna di dieci notti è in preparazione.",
-  "en": "A different wood every night. The ten-night campaign is in the works."
+  "it": "Ogni notte un bosco diverso, con amici, sentieri e pericoli nuovi. La notte di oggi è uguale per tutti.",
+  "en": "A different wood every night, with new friends, paths and dangers. Tonight is the same for everyone."
  },
  "minutes": [
   8,
@@ -44,6 +44,6 @@
   "it"
  ],
  "new": false,
- "order": 3,
+ "order": 2,
  "group": "mezzanotte"
 }

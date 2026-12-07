@@ -77,3 +77,4 @@ body[data-page="play"] { overflow: hidden; }
 .foot a, .foot .linklike { display: inline-flex; align-items: center; min-height: 44px; }
 .tabbar a { font-size: 12px; }
 .foot { align-items: center; }
+.shelf-sec--lab .mini-card__art img { filter: saturate(.6) brightness(.85); }

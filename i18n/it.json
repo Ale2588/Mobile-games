@@ -99,5 +99,7 @@
  "grp.ore.s": "Le più profonde. Si perde spesso",
  "home.ticket": "Notte n° {n}",
  "home.ends": "Un gioco al giorno, uguale per tutti. Nuova notte tra {t}.",
- "home.onehand": "una mano"
+ "home.onehand": "una mano",
+ "grp.lab": "Laboratorio",
+ "grp.lab.s": "Prototipi in prova: possono cambiare o sparire"
 }

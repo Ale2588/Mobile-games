@@ -17,7 +17,7 @@ LANGS = {l: json.loads((ROOT / f"i18n/{l}.json").read_text()) for l in ("it", "e
 games, soon = [], []
 for m in sorted(ROOT.glob("games/*/manifest.json")):
     g = json.loads(m.read_text())
-    if g.get("status") == "live":
+    if g.get("status") in ("live", "lab"):
         games.append(g)
 for m in sorted(ROOT.glob("games/*.json")):
     g = json.loads(m.read_text())
@@ -140,7 +140,7 @@ def script(L, R):
         "launch": CFG["launch"],
         "email": CFG.get("feedbackEmail", ""),
         "games": [{"slug": g["slug"], "title": g["title"][L], "minutes": g["minutes"], "chapters": g.get("chapters", 0),
-                   "play": url(L, "play", g["slug"]), "page": url(L, "game", g["slug"]), "hook": g["hook"][L], "minutesTxt": f"{g['minutes'][0]}–{g['minutes'][1]}"} for g in games],
+                   "play": url(L, "play", g["slug"]), "page": url(L, "game", g["slug"]), "hook": g["hook"][L], "minutesTxt": f"{g['minutes'][0]}–{g['minutes'][1]}"} for g in games if g.get("status") == "live"],
         "t": {k: LANGS[L][k] for k in ("home.today", "home.night", "home.ticket", "home.ends", "home.onehand", "game.min", "fb.copied", "progress.resetConfirm", "game.chapter", "days", "daily.body", "daily.eyebrow", "game.stars")},
     }
     return f'<script>window.SH={json.dumps(data, ensure_ascii=False)};</script>\n<script src="{R}assets/js/site.js"></script>\n'
@@ -212,12 +212,18 @@ def build_lang(L):
 </section>
 """
     for gk in ("sera", "mezzanotte", "ore"):
-        gg = [g for g in games if g.get("group") == gk]
+        gg = [g for g in games if g.get("group") == gk and g.get("status") == "live"]
         if not gg:
             continue
         body += f"""<section class="section shelf-sec">
   <div class="section__head"><h2 class="t-h2">{t(L, 'grp.' + gk)}</h2><span class="t-small">{t(L, 'grp.' + gk + '.s')}</span></div>
   <div class="shelf">{''.join(mini_card(L, g, R) for g in gg)}</div>
+</section>"""
+    lab = [g for g in games if g.get("status") == "lab"]
+    if lab:
+        body += f"""<section class="section shelf-sec shelf-sec--lab">
+  <div class="section__head"><h2 class="t-h2">{t(L, 'grp.lab')}</h2><span class="t-small">{t(L, 'grp.lab.s')}</span></div>
+  <div class="shelf">{''.join(mini_card(L, g, R) for g in lab)}</div>
 </section>"""
     body += trial_card(L)
     if soon:
@@ -279,7 +285,7 @@ def build_lang(L):
     rows = "".join(f"""<a class="row-card" data-game="{g['slug']}" href="{R}{url(L, 'play', g['slug'])}">
   <img src="{R}games/{g['slug']}/icon.webp" alt="">
   <div><p class="row-card__title">{e(g['title'][L])}</p><div class="t-small">{g['minutes'][0]}–{g['minutes'][1]} {t(L, 'game.min')}</div></div>
-  <span class="btn btn--primary">{t(L, 'daily.play')}</span></a>""" for g in games)
+  <span class="btn btn--primary">{t(L, 'daily.play')}</span></a>""" for g in games if g.get("status") == "live")
     body = f"""<div class="stack" style="margin-top:var(--sp-4)">
   <span class="t-caps" data-daily-n></span>
   <h1 class="t-title">{t(L, 'daily.title')}</h1>
