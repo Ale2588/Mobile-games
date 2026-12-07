@@ -1,0 +1,48 @@
+{
+ "slug": "le-giostre-delle-anime",
+ "title": {
+  "it": "Le giostre delle anime",
+  "en": "The Soul Fair"
+ },
+ "hook": {
+  "it": "Estate 1989. Un luna park è comparso nella nebbia alla periferia del paese. Il proprietario è un signore molto cortese.",
+  "en": "Summer 1989. A travelling fair has appeared in the fog outside town. The owner is a very courteous gentleman."
+ },
+ "lead": {
+  "it": "Hai sette gettoni, cinque frammenti d'anima e un desiderio. Fai 300 punti prima che il luna park chiuda e il desiderio si avvera. Il proprietario è sempre disposto a fare un affare.",
+  "en": "Seven tokens, five fragments of soul and one wish. Score 300 before the fair closes and the wish comes true. The owner is always willing to make a deal."
+ },
+ "howto": {
+  "it": [
+   "Scegli un'attrazione: costa gettoni e venti minuti di notte, e ogni volta che la vinci rende meno.",
+   "I frammenti d'anima sono capacità, vite e punti finali. Puoi venderli al banco o firmare i contratti del proprietario.",
+   "Dopo mezzanotte apre il cancello delle attrazioni proibite."
+  ],
+  "en": [
+   "Pick a ride: it costs tokens and twenty minutes of night, and pays less each time you beat it.",
+   "Soul fragments are abilities, lives and final points. Sell them at the counter or sign the owner's contracts.",
+   "After midnight the gate to the forbidden rides opens."
+  ]
+ },
+ "campaign": {
+  "it": "Sei personaggi, sei desideri, sei finali. La notte di oggi è uguale per tutti.",
+  "en": "Six characters, six wishes, six endings. Tonight is the same for everyone."
+ },
+ "minutes": [
+  8,
+  15
+ ],
+ "difficulty": 3,
+ "accent": "#e9c27a",
+ "chapters": 0,
+ "free": "daily",
+ "price": {
+  "eur": 1.99
+ },
+ "status": "live",
+ "lang": [
+  "it"
+ ],
+ "new": true,
+ "order": 0
+}

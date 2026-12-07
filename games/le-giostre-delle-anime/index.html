@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120a0d">
+<title>Le giostre delle anime</title>
+<link rel="icon" href="art/icon.webp"><link rel="apple-touch-icon" href="art/icon.webp">
+<style>
+:root{--bg:#120a0d;--tx:#efe3cc;--t2:#b9a88e;--gold:#e9c27a;--gold2:#ffe2a0;--red:#c8423a;--vel:#5a1620;--ok:#8fcf9a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,sans-serif;height:100%;overscroll-behavior:none}
+body{transition:filter .6s}
+#app{max-width:460px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:500}
+button{font:600 14px Inter,system-ui,sans-serif;color:var(--tx);background:#2a1a1f;border:1px solid #6b4a34;border-radius:12px;min-height:44px;padding:8px 10px;touch-action:manipulation}
+button:disabled{opacity:.35}
+.gold{background:linear-gradient(#e9c27a,#c79a4a);color:#2a1606;border:0}
+.ghost{background:transparent}
+#hud{position:sticky;top:0;z-index:5;background:linear-gradient(#1b0f13,#140a0e);border-bottom:1px solid #4a2f26;padding:8px 10px 7px;display:grid;gap:6px}
+.r1{display:flex;align-items:center;gap:8px}
+.chip{background:#24151a;border:1px solid #5c3d2c;border-radius:10px;padding:4px 8px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.chip small{font-weight:500;color:var(--t2);font-size:10px}
+.pbar{flex:1;height:10px;background:#2a1a1f;border-radius:6px;overflow:hidden;border:1px solid #4a2f26;position:relative}.pbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b58a3e,#ffe2a0)}
+.souls{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.soul{background:#e9d9b4;color:#3a2a1a;border-radius:8px;padding:2px 2px 3px;text-align:center;font-size:10px;font-family:Georgia,serif;min-height:44px;border:1px solid #8a6a40;line-height:1.15}
+.soul img{display:block;width:100%;height:32px;object-fit:cover;border-radius:6px;margin-bottom:2px}
+.soul.lost{background:#2a1a1f;color:#6a5040;border-color:#3a2a22;text-decoration:line-through}.soul.lost img{filter:grayscale(1) brightness(.35)}
+.fc{height:26px;width:22px;object-fit:cover;border-radius:3px;vertical-align:middle;margin-right:4px}.fc.x{filter:grayscale(1) brightness(.4)}
+.av{width:22px;height:22px;border-radius:50%;object-fit:cover;object-position:top;vertical-align:middle;margin-right:5px;border:1px solid #8a6a40}
+.soul.pl{outline:2px solid #c8423a;outline-offset:-2px}
+#log{padding:6px 12px;font-size:12.5px;line-height:1.4;color:#d9ccb2;min-height:22px}
+#log div:first-child{color:var(--tx)}#log div:not(:first-child){opacity:.55}#log i{font-family:Georgia,serif;color:#e8c9a0}.bad{color:#ff9a8a}
+#main{flex:1;padding:0 10px 10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ride{padding:0;overflow:hidden;text-align:left;position:relative;border-radius:12px;min-height:0}
+.ride img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:filter .6s}
+.ride .lb{padding:5px 6px;font-size:11.5px;line-height:1.2}.ride .lb small{display:block;color:var(--t2);font-weight:500;font-size:10px;margin-top:1px}
+.ride .tag{position:absolute;top:5px;left:5px;background:#000a;border-radius:6px;padding:1px 6px;font-size:10px}
+.ride:disabled{opacity:.45}
+.bot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.bot button{min-height:40px;font-size:13px}
+.sheet{position:fixed;inset:0;z-index:8;background:rgba(10,5,7,.78);display:flex;align-items:flex-end;justify-content:center}
+.sheet.hide{display:none}
+.card{background:#f1e4c6;color:#2f2216;width:100%;max-width:460px;border-radius:18px 18px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom));max-height:90dvh;overflow-y:auto;font-family:Georgia,serif}
+.card h3{margin:0 0 4px;font-size:22px;color:#6a1a1e}.card .q{font-style:italic;font-size:16px;margin:6px 0 10px;color:#3a2a1a}
+.card .row{display:flex;gap:8px;padding:6px 0;border-top:1px solid #cdb68d;font-size:14px;font-family:Inter,sans-serif}.card .row b{min-width:96px;color:#6a1a1e;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.card button{font-family:Inter,sans-serif}.card .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.card .yes{background:#7a1c22;color:#ffe9d6;border:0}.card .no{background:#3a2a22;color:#f1e4c6;border:0}
+.face{width:74px;height:74px;border-radius:50%;object-fit:cover;float:left;margin:0 10px 6px 0;border:2px solid #7a1c22}
+.ov{position:fixed;inset:0;z-index:9;overflow-y:auto;display:flex;padding:18px;background:rgba(14,7,9,.97)}.ov.hide{display:none}
+.ov .box{margin:auto;max-width:420px;width:100%}.ov h1{font-size:38px;line-height:1.02;margin:0 0 6px;color:var(--gold2)}.ov h2{font-size:26px;margin:0 0 8px;color:var(--gold2)}
+.ov p{line-height:1.5;color:#d8c9ae}.ov ul{padding-left:18px;color:#d8c9ae;font-size:14px;line-height:1.5}.ov li{margin-bottom:6px}.ov b{color:var(--tx)}
+.ov .gold{width:100%;min-height:54px;font-size:16px;margin-top:10px}.ov .ghost{width:100%;margin-top:8px}
+.chars{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.chars button{text-align:left;padding:0 0 7px;overflow:hidden;font-size:12.5px}.chars button img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;margin-bottom:5px}.chars button span{padding:0 7px;display:block}.chars small{display:block;color:var(--t2);font-weight:500;font-size:11px;margin-top:2px}
+/* attrazione */
+.rhead{position:relative;margin:0 -10px 8px;height:130px;overflow:hidden}.rhead img{width:100%;height:100%;object-fit:cover;filter:brightness(.7)}
+.rhead .tt{position:absolute;left:12px;bottom:8px;right:12px}.rhead h2{margin:0;font-size:26px;color:var(--gold2);text-shadow:0 2px 8px #000}
+.rhead small{color:#e8d8b8;text-shadow:0 1px 4px #000}
+.rules{font-size:13px;color:#d8c9ae;line-height:1.4;margin:0 0 8px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:8px}.stat span{background:#24151a;border:1px solid #4a2f26;border-radius:8px;padding:3px 8px}
+.stack{display:grid;gap:7px}.two{display:grid;grid-template-columns:1fr 1fr;gap:7px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.track{height:42px;background:#5a2226;position:relative;overflow:hidden;border-radius:8px;margin:10px 0;border:1px solid #8a4a3a}
+.zone{height:100%;background:#4d8a57;position:absolute;border-left:2px solid #bfe8c6;border-right:2px solid #bfe8c6}
+.needle{height:100%;width:5px;background:#fff2b9;position:absolute;box-shadow:0 0 10px #fff2b9}
+.big{font-size:18px;min-height:58px}
+.msg{font-family:Georgia,serif;font-size:16px;color:var(--gold2);margin:6px 0;min-height:22px}
+.opp{background:#f1e4c6;color:#2f2216;border-radius:14px;padding:10px;margin:8px 0;font-family:Georgia,serif}
+.opp .q{font-style:italic}.opp img{width:48px;height:48px;border-radius:50%;float:left;margin-right:8px;border:2px solid #7a1c22;object-fit:cover}
+.opp .acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px;clear:both}.opp button{font-family:Inter}.opp .yes{background:#7a1c22;color:#ffe9d6;border:0}.opp .no{background:#3a2a22;color:#f1e4c6;border:0}
+.abil{background:#1d2a1f;border-color:#4d8a57;color:#cfeed4}
+.cups{position:relative;display:flex;justify-content:space-around;align-items:flex-end;margin:12px 0;padding:44px 6px 22px;min-height:170px;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#8e2430 0%,#5e1420 55%,#3a0b13 100%);box-shadow:inset 0 0 30px #0009,0 6px 0 #2a0810,0 8px 14px #0008;border:1px solid #b08a4a}
+.cups:after{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:6px;background:repeating-linear-gradient(90deg,#d9b56a 0 4px,transparent 4px 8px);opacity:.55;border-radius:3px}
+.cup{width:84px;height:100px;position:relative;transition:transform .34s cubic-bezier(.45,.05,.4,1);display:flex;justify-content:center;align-items:flex-end;z-index:1}
+.cup .sh{position:absolute;bottom:-6px;width:78px;height:14px;border-radius:50%;background:radial-gradient(#000a,transparent 70%)}
+.cup svg{position:relative;z-index:2;width:80px;height:96px;transition:transform .35s ease;filter:drop-shadow(0 3px 3px #0007)}
+.cup.up svg{transform:translateY(-38px) rotate(-6deg)}
+.cup.dim svg{opacity:.4}
+.ball{position:absolute;bottom:0;width:24px;height:24px;border-radius:50%;z-index:1;background:radial-gradient(circle at 34% 30%,#fff 0 12%,#f3ead2 30%,#c9b78c 75%,#8f7a50 100%);box-shadow:0 3px 5px #000a}
+.ducks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ducks button{font-size:24px;min-height:58px;padding:0}
+.ducks button.m{background:#1d2a1f;border-color:#4d8a57}.ducks button.c{background:#3a0f14}
+.coins{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#2a1a1f;padding:6px;border-radius:10px}.coins div{text-align:center;font-size:18px;min-height:30px;line-height:30px;background:#3a262a;border-radius:6px}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.cards button{font:700 22px Georgia,serif;min-height:70px;background:#f1e4c6;color:#3a2a1a;border:2px solid #8a6a40}
+svg{display:block;width:100%}
+#game>button{width:100%}
+input[type=range]{width:100%;accent-color:#e9c27a;height:36px}
+.end-score{font-size:46px;color:var(--gold2);font-weight:700;margin:4px 0}
+
+/* mappa */
+#park{position:relative;margin:0 -10px;aspect-ratio:100/548;overflow:hidden;background:linear-gradient(#0c0710 0,#1a0f18 12%,#160d14 70%,#240a10 78%,#1a0609 100%)}
+#park>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#park .gate-in{position:absolute;left:0;right:0;top:0;height:12%;background:url(art/cover.webp) center 78%/cover no-repeat;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);opacity:.9}
+.tw{animation:tw 2.4s infinite alternate}@keyframes tw{from{opacity:1}to{opacity:.35}}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin 60s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.fog{position:absolute;width:90%;height:6%;border-radius:50%;background:radial-gradient(rgba(220,200,230,.10),transparent 70%);animation:drift 26s ease-in-out infinite alternate;pointer-events:none}@keyframes drift{from{transform:translateX(-18%)}to{transform:translateX(22%)}}
+.att{position:absolute;width:46%;transform:translateX(-50%);background:none;border:0;padding:0;min-height:0;text-align:center;z-index:2}
+.att img{display:block;width:100%;aspect-ratio:1;object-fit:cover;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 48%,#000 70%,transparent 100%);transition:filter .4s,transform .15s}
+.att:active img{transform:scale(.97)}
+.plq{display:inline-block;margin-top:-14%;position:relative;background:linear-gradient(#3a1a1e,#24100f);border:1.5px solid #c9a15a;border-radius:9px;padding:4px 10px 5px;box-shadow:0 4px 10px #000c;max-width:96%}
+.plq .nm{display:block;font:600 15px/1.15 Georgia,serif;color:#ffe2a0}
+.plq .pr{display:block;font:500 11.5px Inter,sans-serif;color:#d9c39a;margin-top:2px;white-space:nowrap}
+.plq .pr b{color:#ffe9d6;background:#7a1c22;border-radius:999px;padding:0 6px;margin-right:4px;font-weight:700}
+.att.off img{filter:grayscale(.9) brightness(.45)}.att.off .plq{opacity:.65}
+.att.forb img{filter:drop-shadow(0 0 14px rgba(220,40,40,.55))}
+.att.done .pr:after{content:' · già vinta';color:#e8b080}
+.gatelb{position:absolute;left:50%;transform:translate(-50%,-50%);font:italic 14px Georgia,serif;color:#e8b0a0;background:#1a0609e0;border:1px solid #7a2a2a;border-radius:8px;padding:3px 10px;z-index:3;white-space:nowrap}
+#dock{position:sticky;bottom:0;z-index:4;margin:0 -10px;padding:6px 10px max(6px,env(safe-area-inset-bottom));background:linear-gradient(rgba(18,10,13,0),#120a0d 22%)}
+/* fumetto del proprietario */
+#devil{display:flex;gap:8px;align-items:flex-end;margin:8px 0 4px}
+#devil img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #7a1c22;flex:none}
+.bub{flex:1;background:#f1e4c6;color:#2f2216;border-radius:14px 14px 14px 4px;padding:8px 10px;font:15px/1.35 Georgia,serif;position:relative}
+.bub b{color:#6a1a1e}.bub .mini{font:12px/1.35 Inter,sans-serif;color:#5a4636;margin-top:4px}
+.bub .acts{display:flex;gap:6px;margin-top:7px}.bub .acts button{flex:1;min-height:40px;font-size:13px;border-radius:10px}
+.bub .yes{background:#7a1c22;color:#ffe9d6;border:0}.bub .no{background:#3a2a22;color:#f1e4c6;border:0}.bub .lk{background:transparent;color:#6a1a1e;border:1px solid #b89a6a;flex:0 0 auto;padding:0 10px}
+.toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.9);z-index:7;background:#1d0f13ee;border:2px solid #e9c27a;border-radius:18px;padding:16px 26px;text-align:center;opacity:0;transition:all .25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.toast .v{font:700 44px Georgia,serif;color:#ffe2a0}.toast .w{font:15px Georgia,serif;color:#e9d6b4}
+#log{display:none}
+.rhead{height:min(200px,25dvh)}
+.rules{display:none}.rules.open{display:block}
+.qm{position:absolute;right:10px;top:10px;width:32px;height:32px;min-height:0;border-radius:50%;padding:0;background:#000a;border:1px solid #e9c27a;color:#ffe2a0}
+#sound{width:34px;height:34px;min-height:0;border-radius:50%;padding:0;background:#1d0f13;flex:none}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="hud"></div>
+ <div id="log"></div>
+ <div id="main"></div>
+</div>
+<div class="toast" id="toast"><div class="v" id="tv"></div><div class="w" id="tw"></div></div>
+<div class="sheet hide" id="sheet"><div class="card" id="sheetc"></div></div>
+
+<div class="ov" id="ovCover" style="background:#0e0709;padding-top:0"><div class="box" style="margin-top:0;margin-bottom:0"><img src="art/cover.webp" alt="" style="display:block;width:calc(100% + 36px);margin:0 -18px -70px;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)">
+ <p style="letter-spacing:.14em;text-transform:uppercase;font-size:12px;margin:0">Small Hours · Estate 1989</p>
+ <h1>Le giostre delle anime</h1>
+ <p class="serif" style="font-style:italic;font-size:17px;color:#f1d9b0">Ingresso gratuito. Uscita a condizioni variabili.</p>
+ <p>Un luna park è comparso stanotte alla periferia del paese. Il proprietario è un signore molto cortese. Fai 300 punti prima delle tre, e il tuo desiderio si avvera.</p>
+ <button class="gold" id="bDaily">La notte di oggi</button>
+ <button class="ghost" id="bFree">Scegli chi sei (partita libera)</button>
+ <div class="chars" id="chars" style="display:none;margin-top:8px"></div>
+</div></div>
+<div class="ov hide" id="ovRules"><div class="box">
+ <h2>Le regole della casa</h2>
+ <ul>
+  <li>Hai <b>7 gettoni</b> e <b>5 frammenti d'anima</b>. Fai <b>300 punti</b> prima delle 03:00 e il desiderio si avvera.</li>
+  <li>Ogni attrazione costa gettoni e un po' di notte (20 minuti). Ogni volta che ne vinci una, la volta dopo rende meno: lo vedi prima di entrare.</li>
+  <li>I frammenti sono <b>capacità</b> (tocca un frammento per leggerla), sono le tue <b>vite</b> e valgono <b>25 punti</b> ciascuno a fine notte.</li>
+  <li>Al <b>banco delle anime</b> li puoi vendere per gettoni. Il proprietario ti farà anche delle <b>proposte</b>: alcune chiedono un frammento, altre lo tengono in garanzia finché rispetti un patto.</li>
+  <li>Dopo mezzanotte aprono le <b>attrazioni proibite</b>.</li>
+  <li>Se perdi tutti i frammenti, il proprietario viene a prenderti. Punteggio: zero.</li>
+  <li>Punteggio finale: punti + 25 per frammento + gettoni rimasti + 150 se il desiderio si avvera.</li>
+ </ul>
+ <button class="gold" id="bRulesOk">Entra nel luna park</button>
+</div></div>
+<div class="ov hide" id="ovEnd"><div class="box" id="endbox"></div></div>
+
+<script>'use strict';
+/* =========================================================
+   IL LUNA PARK DEL DIAVOLO — motore
+   stato, seed, personaggi, attrazioni (logica), contratti, eventi, tempo, punteggio
+   ========================================================= */
+const LP=(()=>{
+/* ---------- seed ---------- */
+function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=(Math.imul(h,1664525)+1013904223)>>>0;return h/4294967296};}
+const OPEN=22*60,CLOSE=300;const SC={FR:25,WISH:150}; // minuti dalle 22:00
+const clock=t=>{const m=OPEN+t;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+
+/* ---------- frammenti ---------- */
+const FR={
+ Fortuna:{e:'🍀',p:5,d:'Una seconda possibilità: rigiri la ruota, ritenti un passaggio, scegli un altro specchio, un colpo o un anello in più.'},
+ Astuzia:{e:'🗝',p:5,d:'Informazioni in più: sposti la ruota di un settore, un indizio vero agli specchi, il vento agli anelli, meno scambi ai bussolotti, la carta del diavolo alta o bassa.'},
+ Coraggio:{e:'🦁',p:6,d:'Le barre vanno più piano (tiro, martello, giostra), il tunnel fa meno paura (−10%), gli anelli si disperdono meno.'},
+ Prudenza:{e:'🏮',p:4,d:'Ti puoi ritirare col bottino (tiro, tunnel, paperelle, padiglione) e vedi la traiettoria degli anelli.'},
+ Amore:{e:'❤',p:7,d:'Le maledizioni pesano meno (paperelle −3 invece di −8, ruota −5 invece di −15), nel tunnel salvi metà del bottino. Qualcuno, ogni tanto, ti aiuta.'},
+ Avidità:{e:'💰',p:7,d:'Prima di tiro, ruota, martello, anelli, bussolotti e specchi puoi raddoppiare la posta: paghi il doppio, il premio vale ×1,5.'},
+ Inganno:{e:'🎩',p:7,d:'Una volta per attrazione, un trucco da prestigiatore: zone più larghe, uno specchio in meno, un passaggio del tunnel senza rischio, una carta del diavolo svelata…'},
+ Fede:{e:'✝',p:7,d:'Una volta per notte annulli una conseguenza soprannaturale: una maledizione o un frammento perso. Non annulla i contratti firmati.'},
+ Pazienza:{e:'⏳',p:7,d:'Tutte le barre in movimento rallentano di un altro 25%.'},
+ Immaginazione:{e:'🪶',p:7,d:'Un indizio in più agli specchi e all\'indovina, e vedi in anticipo se il prossimo giro di ruota sarà buono o cattivo.'}};
+const COMMON=['Fortuna','Astuzia','Coraggio','Prudenza'];
+
+/* ---------- personaggi ---------- */
+const CH=[
+ {k:'vedova',n:'La vedova',w:'Rivedere il marito',x:'Amore',
+  end:{whole:'Lui è lì, sotto le luci della giostra, con la giacca della domenica. Ti prende la mano. Ballate un valzer, e per una notte non manca niente.',
+   kept:'Lo ritrovi accanto alla ruota panoramica. Ti sorride come quel giorno. Ti è costato caro, ma il cuore è rimasto tuo.',
+   lost:'È lui. Lo riconosci, gli parli, lo abbracci. Ma non senti niente. Il proprietario aveva ragione: era tutto in regola.',
+   fail:'All\'alba il luna park non c\'è più. Sul prato, una fotografia sbiadita. Lui sorride ancora.'}},
+ {k:'giocatore',n:'Il giocatore',w:'Cancellare tutti i debiti',x:'Avidità',
+  end:{whole:'Nella posta, una busta della banca: «Saldo: zero». Per la prima volta da anni dormi tutta la notte.',
+   kept:'I debiti sono spariti. Ti prude ancora la mano, però: domani c\'è la corsa a San Siro.',
+   lost:'I debiti sono spariti. E con loro la voglia di giocare. Di tutto. Non desideri più niente.',
+   fail:'Torni a casa con le tasche vuote. Sul tavolo, le stesse buste di ieri.'}},
+ {k:'prestigiatore',n:'Il prestigiatore',w:'Diventare il più grande illusionista',x:'Inganno',
+  end:{whole:'Il tuo nome sui manifesti, da Parigi a Las Vegas. E nessun trucco: soltanto tu.',
+   kept:'Il pubblico in piedi, ogni sera. Sai ancora come si fa a ingannarli. Per fortuna.',
+   lost:'Sei il più grande illusionista del mondo. Ma non ricordi più come si fanno i trucchi: succedono e basta, e non ti divertono più.',
+   fail:'Il cilindro è vuoto. Anche stasera, al circolo, il coniglio non esce.'}},
+ {k:'seminarista',n:'Il seminarista',w:'Ricevere la prova che Dio esiste',x:'Fede',
+  end:{whole:'Alle tre in punto, nel silenzio del luna park spento, la vedi. Non è una prova: è una certezza.',
+   kept:'Hai la prova. E hai ancora la fede, che adesso non ti serve più. O forse sì.',
+   lost:'La prova arriva, incontestabile. E tu non ci credi più. Il proprietario sorride: era una clausola minore.',
+   fail:'All\'alba suonano le campane del paese. Le ascolti, come sempre, senza sapere.'}},
+ {k:'pensionato',n:'Il pensionato',w:'Tornare giovane',x:'Pazienza',
+  end:{whole:'Hai di nuovo vent\'anni, e il 1989 è un anno meraviglioso per averne venti.',
+   kept:'Vent\'anni di nuovo. Ma sai ancora aspettare, e questa volta non hai fretta.',
+   lost:'Hai vent\'anni e nessuna pazienza. Bruci tutto in un\'estate.',
+   fail:'Il pullman del mattino. Le ginocchia scricchiolano come le giostre.'}},
+ {k:'scrittore',n:'Lo scrittore',w:'Scrivere un capolavoro immortale',x:'Immaginazione',
+  end:{whole:'Il manoscritto è sul tavolo, all\'alba. Lo rileggi. È tuo, ed è perfetto.',
+   kept:'Il libro è un capolavoro. Ti restano altre storie in testa: per fortuna.',
+   lost:'Il capolavoro esiste, firmato da te. Ma non ricordi di averlo scritto, e non ne scriverai mai un altro.',
+   fail:'La pagina bianca, alle sei del mattino. Come sempre.'}}];
+const DAMNED='Le giostre si fermano tutte insieme. Il proprietario è davanti a te, cortese come sempre. «La ringrazio per aver giocato.»';
+
+/* ---------- attrazioni ---------- */
+const RIDES=[
+ {k:'shooting_gallery',n:'Tiro a segno',c:3,m:60,r:'3 colpi. Scegli il bersaglio, poi ferma due barre: precisione e forza. Anatra 6, campana 12, diavoletto 20.',greed:1},
+ {k:'wheel',n:'Ruota del destino',c:2,m:50,r:'Otto settori: punti, gettoni, niente, una maledizione. Il risultato resta provvisorio finché non lo accetti.',greed:1},
+ {k:'mirrors',n:'Casa degli specchi',c:2,m:30,r:'Sei specchi, uno nasconde il premio. Tre indizi: ti dico quanti sono veri. Ragiona.',greed:1},
+ {k:'tunnel',n:'Tunnel dell\'orrore',c:2,m:75,r:'Tre passaggi, sempre più rischiosi: 10, 20, 45 punti. Se qualcosa ti prende, perdi il bottino.'},
+ {k:'hammer',n:'Martello del gigante',c:2,m:35,r:'Ferma la forza in alto, poi l\'impatto al centro. Il peso sale verso la campanella.',greed:1},
+ {k:'cups',n:'Tre bussolotti',c:2,m:30,r:'Guarda dov\'è la pallina. I bicchieri si scambiano. Seguila.',greed:1},
+ {k:'ducks',n:'Pesca delle paperelle',c:2,m:40,r:'Dieci paperelle: quattro coppie da 10 punti e due teschi. Due per turno.'},
+ {k:'rings',n:'Lancio degli anelli',c:3,m:50,r:'Tre anelli. Scegli direzione e forza. C\'è un po\' di vento.',greed:1},
+ {k:'coin_cascade',n:'Cascata delle monetine',c:1,m:30,r:'Tre monetine. Scegli la colonna: spingi le altre verso il bordo. Gettoni, e qualche stella da 10 punti.',dur:15},
+ {k:'dead_carousel',n:'Giostra dei morti',c:4,m:100,r:'Tre giri, sempre più veloci: 20, 50, 100 punti. Dopo ogni giro puoi scendere. Se cadi perdi il bottino e un frammento a caso.',forb:1},
+ {k:'oracle',n:'Indovina cieca',c:2,m:15,r:'Indovina quale settore uscirà alla prossima ruota. Se hai ragione, la ruota ti obbedirà.',forb:1},
+ {k:'devil_pavilion',n:'Padiglione del diavolo',c:5,m:120,r:'Cinque carte da 1 a 5, per te e per lui. Cinque mani: +30 se vinci, −15 se perdi. Tre sconfitte costano un frammento.',forb:1}];
+const dur=id=>RIDES[id].dur||20;
+const W8=[['Nulla',0,0],['10 punti',10,0],['2 gettoni',0,2],['20 punti',20,0],['Maledizione',-15,0],['5 punti',5,0],['Jackpot 50',50,1],['Nulla',0,0]];
+const TG=[['Anatra',6,28],['Campana',12,16],['Diavoletto',20,9]];
+const FACT=[1,.7,.45,.25];
+const TRICK={0:'Fucile truccato: zone utili più larghe del 50%',1:'Ruota truccata: scegli il settore accanto, in più',2:'Uno specchio sbagliato si incrina da solo',3:'Un passaggio senza rischio',4:'Il peso è più leggero: zona dell\'impatto più larga',5:'Una pallina col segno: la vedi per i primi scambi',6:'Due paperelle hanno le piume segnate',7:'Niente vento, per questa volta',8:'Una spinta più forte',9:'Il cavallo è tuo amico: zona più larga',10:'Un indizio in più, dato con le carte',11:'La prossima carta del diavolo, svelata'};
+
+/* ---------- stato ---------- */
+let S=null;
+function newGame(who,seedStr,daily){
+ const c=CH[who];
+ S={who,daily,seed:seedStr,all:[...COMMON,c.x],soul:[...COMMON,c.x],coins:7,pts:0,t:0,wins:{},visits:{},
+  free:0,mult:1,multSrc:'',fails:0,pledges:[],rejected:{},cUsed:{},lastOffer:-99,sessions:0,lastEv:-1,evN:0,
+  faith:false,forecast:null,ext:0,sold:0,lostFr:[],ridesWon:{},log:['«Benvenuto. Sette gettoni in omaggio. Non accettiamo lire.»'],over:null,offer:null,event:null,g:null,score:0};
+ return S;}
+const has=n=>S.soul.includes(n);
+const pledged=n=>S.pledges.some(p=>p.frag===n);
+const factor=id=>FACT[Math.min(3,S.wins[id]||0)];
+const cost=id=>S.free>0&&!RIDES[id].forb?0:RIDES[id].c;
+function canStart(id){const R=RIDES[id];if(S.over||S.g)return false;if(R.forb&&S.t<120)return'Dopo mezzanotte';if(S.t+dur(id)>CLOSE+S.ext)return'Non c\'è più tempo';if(S.coins<cost(id))return'Gettoni insufficienti';return'';}
+function say(t){S.log.unshift(t);if(S.log.length>6)S.log.length=6;}
+function loseFrag(n,why,involuntary){if(!has(n))return false;
+ if(involuntary&&has('Fede')&&!S.faith&&n!=='Fede'){S.faith=true;say('✝ La fede ti protegge: '+n+' resta tuo. (Una volta per notte.)');return false;}
+ S.soul=S.soul.filter(x=>x!==n);S.lostFr.push(n);
+ S.pledges=S.pledges.filter(p=>{if(p.frag===n){say('Il contratto «'+p.title+'» decade: la garanzia non c\'è più.');return false;}return true;});
+ say((why||'Hai perso')+' '+FR[n].e+' '+n+'.');devilAfterLoss();
+ if(!S.soul.length)end('damned');return true;}
+function devilAfterLoss(){const n=S.soul.length,k=S.lostFr.length;
+ const L=k===1?'«È stato un piacere fare affari con lei.»':k===3?'«Comincio a conoscerla piuttosto bene.»':n===2?'«Non pensi a quello che ha ceduto. Pensi a quello che potrebbe ancora ottenere.»':n===1?'«Non vorrei sembrarle insistente.»':'';
+ if(L)say('<i>'+L+'</i>');}
+
+/* ---------- sessioni (attrazioni) ---------- */
+function begin(id,free){const why=canStart(id);if(why&&!(free&&why==='Gettoni insufficienti'))return false;
+ if(S.t+dur(id)>CLOSE)S.ext=0;
+ const c=free?0:cost(id);S.coins-=c;if(!free&&c===0&&S.free>0)S.free--;S.visits[id]=(S.visits[id]||0)+1;
+ const rand=rng(S.seed+'|r'+id+'|'+S.visits[id]);
+ const g={id,rand,phase:'before',bag:0,shots:3,misses:0,depth:0,open:[],used:[],matched:[],fort:false,ast:false,trick:false,greed:1,mult:S.mult,offered:false,offer:null,zoneMul:1,slow:1,paid:c,log:''};
+ S.mult=1;S.multSrc='';S.g=g;
+ if(id===0){g.targets=TG.map(t=>t.slice());if(S.tune){g.zoneMul=1.3;S.tune=0;}}
+ if(id===1){g.index=null;g.next=Math.floor(rng(S.seed+'|r1|'+S.visits[1])()*8);}
+ if(id===2)mirrorPuzzle(g);
+ if(id===3){g.risk=[.30,.46,.68];if(S.calm){g.risk=g.risk.map(x=>x-.1);S.calm=0;}}
+ if(id===5){g.ball=Math.floor(rand()*3);g.order=[0,1,2];const n=has('Astuzia')?6:9;g.steps=Array.from({length:n},()=>[[0,1],[1,2],[0,2]][Math.floor(rand()*3)]);g.phase='watch';}
+ if(id===6){const a=['★','★','☾','☾','♥','♥','♣','♣','☠','☠'];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}g.pool=a;g.turns=5+(has('Fortuna')?1:0);g.peek=[];if(has('Astuzia')){g.peek=[0,1,2,3,4,5,6,7,8,9].filter(i=>a[i]!=='☠').slice(0,2);}}
+ if(id===7){g.angle=0;g.power=50;g.wind=[-25,-15,0,15,25][Math.floor(rand()*5)];g.tgt=[[65,175,5,22],[160,120,12,16],[245,65,20,10]];g.disp=has('Coraggio')?6:12;g.tol=1;}
+ if(id===8){g.board=Array.from({length:5},()=>Array.from({length:5},()=>[0,0,1,1,1,2,3][Math.floor(rand()*7)]));g.moves=3+(has('Fortuna')?1:0);g.money=0;}
+ if(id===9){g.zones=[24,15,9];}
+ if(id===10){g.future=nextWheel();const o=[g.future,(g.future+1)%8,(g.future+3)%8,(g.future+5)%8];for(let i=o.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[o[i],o[j]]=[o[j],o[i]];}g.options=o;}
+ if(id===11){g.hand=[1,2,3,4,5];const e=[1,2,3,4,5];for(let i=4;i>0;i--){const j=Math.floor(rand()*(i+1));[e[i],e[j]]=[e[j],e[i]];}g.enemy=e;g.round=0;g.losses=0;g.wins=0;g.shield=has('Fortuna');}
+ say(`${RIDES[id].n}: ${c?'pagati '+c+' gettoni':'ingresso gratuito'}.`);
+ return true;}
+function nextWheel(){return Math.floor(rng(S.seed+'|r1|'+((S.visits[1]||0)+1))()*8);}
+function mirrorPuzzle(g){const r=g.rand;g.answer=Math.floor(r()*6);
+ const sets=[{t:'È nella fila in alto',a:[0,1,2]},{t:'È nella fila in basso',a:[3,4,5]},{t:'È nella colonna di sinistra',a:[0,3]},{t:'È nella colonna centrale',a:[1,4]},{t:'È nella colonna di destra',a:[2,5]},{t:'Ha un numero pari',a:[1,3,5]},{t:'Ha un numero dispari',a:[0,2,4]},{t:'Ha un numero maggiore di 3',a:[3,4,5]},{t:'Ha un numero minore di 5',a:[0,1,2,3]},{t:'Non è in un angolo',a:[1,4]},{t:'È in un angolo',a:[0,2,3,5]}];
+ const valid=[];for(let a=0;a<sets.length;a++)for(let b=a+1;b<sets.length;b++)for(let c=b+1;c<sets.length;c++){const L=[sets[a],sets[b],sets[c]],n=L.filter(x=>x.a.includes(g.answer)).length;
+  if(n===0||n===3)continue;const sols=[0,1,2,3,4,5].filter(i=>L.filter(x=>x.a.includes(i)).length===n);
+  if(sols.length===1&&!L.some(x=>x.a.length===1))valid.push({L,n});}
+ const p=valid[Math.floor(r()*valid.length)];g.clues=p.L.map(x=>x.t);g.nTrue=p.n;
+ // indizio vero aggiuntivo (Astuzia/Immaginazione): un'affermazione vera non già presente
+ const truths=sets.filter(x=>x.a.includes(g.answer)&&!p.L.includes(x));g.extra=truths.map(x=>x.t);}
+function period(){const g=S.g;let p=1150;if(has('Coraggio'))p=1850;if(has('Pazienza'))p*=1.25;p*=g.slow;
+ if(g.id===9)p*=1-g.depth*.15;if(g.id===0&&g.stage===1)p*=.8;if(g.id===4&&g.stage===1)p*=.85;return p;}
+function aim(i){const g=S.g;g.target=i;g.stage=0;g.pos=[];
+ if(g.id===0){g.centers=[25+Math.floor(g.rand()*51),25+Math.floor(g.rand()*51)];g.width=g.targets[i][2]*g.zoneMul*(has('Astuzia')?1.15:1);}
+ if(g.id===4){g.centers=[95,50];g.width=17*g.zoneMul;}
+ if(g.id===9){g.centers=[30+Math.floor(g.rand()*41)];g.width=g.zones[g.depth]*g.zoneMul;}
+ g.phase='aim';}
+function lockAt(pos){const g=S.g;if(!g||g.phase!=='aim')return;g.pos.push(pos);
+ if(g.id===9){if(Math.abs(pos-g.centers[0])<=g.width/2){g.depth++;g.bag=[0,20,50,100][g.depth];g.log=['','Primo giro!','Secondo giro!','Terzo giro!'][g.depth];if(g.depth===3)return finish(100,0,'Hai domato la giostra dei morti.');g.phase='before';}else{g.phase='bad';g.log='Il cavallo ti disarciona.';rideOffer(41);}return;}
+ if(g.stage===0){g.stage=1;if(g.id===0)g.width=g.targets[g.target][2]*g.zoneMul*(has('Astuzia')?1.15:1);return;}
+ if(g.id===4){const q=Math.round(35*Math.min(100,g.pos[0]*(g.boost||1))/100*Math.max(0,1-Math.abs(g.pos[1]-50)/(14*g.zoneMul+14)));g.best=Math.max(g.best||0,q);g.bag=g.best;g.phase='done';g.log=`Forza ${Math.round(g.pos[0])}%, impatto ${Math.round(100-Math.abs(g.pos[1]-50)*2)}%: ${q} punti.`;if(q<15)rideOffer(26);return;}
+ const ok=g.pos.every((p,k)=>Math.abs(p-g.centers[k])<=g.width/2);const okP=Math.abs(g.pos[0]-g.centers[0])<=g.width/2,okF=Math.abs(g.pos[1]-g.centers[1])<=g.width/2;
+ g.bag+=ok?g.targets[g.target][1]:0;g.shots--;if(!ok)g.misses++;g.log=ok?`Centro! ${g.targets[g.target][0]}: +${g.targets[g.target][1]}.`:`Mancato. Precisione ${okP?'✓':'✗'} · forza ${okF?'✓':'✗'}.`;g.phase='shot';
+ if(g.shots===0&&g.misses>=2)rideOffer(g.misses>=3?11:9);}
+/* ruota */
+function spin(){const g=S.g;let i;if(S.forecast!=null&&g.index==null){i=S.forecast;S.forecast=null;say('🔮 La ruota si ferma esattamente dove aveva detto l\'indovina.');}else i=g.index==null?g.next:Math.floor(g.rand()*8);
+ g.index=i;g.phase='after';if(W8[i][1]<=0&&W8[i][2]===0)rideOffer(14);}
+function shift(d){const g=S.g;g.index=(g.index+d+8)%8;}
+/* tunnel */
+function riskNow(){const g=S.g;let r=g.risk[g.depth]-(has('Coraggio')?.1:0)-(g.lantern?.25:0);return Math.max(.02,r);}
+function tunnelStep(){const g=S.g;if(g.trickPass){g.trickPass=false;g.bad=false;}else g.bad=g.rand()<riskNow();g.depth++;g.phase='after';if(g.bad)g.log='Qualcosa ti afferra nel buio.';else g.log='Passaggio superato.';}
+/* bussolotti */
+function cupPick(i){const g=S.g;g.used.push(i);if(g.order[i]===g.ball){g.bag=30;g.phase='win';g.log='Eccola!';}else{g.phase='bad';g.log='Vuoto.';rideOffer(29);}}
+/* paperelle */
+function duck(i){const g=S.g;if(g.open.length>=2||g.open.includes(i)||g.matched.includes(i)||g.turns<=0)return;g.open.push(i);
+ if(g.open.length===2){g.turns--;const [a,b]=g.open;
+  if(g.pool[a]===g.pool[b]&&g.pool[a]!=='☠'){g.matched.push(a,b);g.bag+=10;g.log='Coppia! +10';}
+  else if(g.pool[a]==='☠'||g.pool[b]==='☠'){let lossV=has('Amore')?3:8;if(has('Fede')&&!S.faith&&g.bag>0){S.faith=true;lossV=0;g.log='✝ La fede respinge la maledizione.';}else g.log='Un teschio: −'+Math.min(lossV,g.bag)+'.';g.bag=Math.max(0,g.bag-lossV);g.curses=(g.curses||0)+1;}
+  else g.log='Niente coppia.';
+  if(g.turns<=0&&g.matched.length<8)rideOffer(32);}}
+/* anelli */
+function ringThrow(){const g=S.g;const w=g.noWind?0:g.wind;const x=160+g.angle*1.6+w+(g.rand()-.5)*g.disp,y=230-g.power*2.15;
+ const b=g.tgt.find(b=>Math.hypot(x-b[0],y-b[1])<b[3]*g.tol);g.bag+=b?b[2]:0;g.shots--;if(!b)g.misses++;g.landing=[x,y];g.phase='shot';g.log=b?'Anello! +'+b[2]:'Mancato.'+(w&&!b?' Il vento l\'ha spostato.':'');
+ if(g.shots===0&&g.misses>=2)rideOffer(g.misses>=2&&w?36:35);}
+/* monetine */
+function simulate(board,c,strong){const b=board.map(r=>r.slice());let carry=strong?2:1,out=[];
+ for(let k=0;k<(strong?2:1);k++){let cr=1;for(let r=0;r<5;r++){const old=b[r][c];b[r][c]=cr;cr=old;if(!cr)break;
+  if(r<4&&b[r+1][c]&&[c-1,c+1].some(q=>q>=0&&q<5&&b[r+1][q]===0)){const q=[c-1,c+1].find(q=>q>=0&&q<5&&b[r+1][q]===0);b[r+1][q]=cr;cr=0;break;}}
+  if(cr)out.push(cr);}
+ return{b,out};}
+function push(c){const g=S.g;const q=simulate(g.board,c,g.strong);g.strong=false;g.board=q.b;g.moves--;let t=[];for(const v of q.out){if(v===3){g.bag+=10;t.push('una stella: +10 punti');}else{g.money++;t.push('un gettone');}}g.log=t.length?'Cade '+t.join(' e ')+'.':'Le monete si spostano, ma non cade niente.';}
+/* indovina */
+function oraclePick(i){const g=S.g;g.used.push(i);if(i===g.future){g.phase='win';g.bag=15;g.log='«Lo vedo. È proprio così.»';}else{g.phase='bad';g.log='«No. Il futuro è un altro.»';}}
+/* padiglione */
+function card(i){const g=S.g;const a=g.hand.splice(i,1)[0],b=g.reveal?g.enemy.shift():g.enemy.shift();g.reveal=false;g.round++;
+ if(a>b){g.bag+=30;g.wins++;g.log=`Tu ${a}, lui ${b}: vinci la mano. +30`;}
+ else if(a<b){if(g.shield){g.shield=false;g.log=`Tu ${a}, lui ${b}: avresti perso, ma la Fortuna annulla la mano.`;}else{g.bag=Math.max(0,g.bag-15);g.losses++;g.log=`Tu ${a}, lui ${b}: perdi la mano. −15`;if(g.losses===1)rideOffer(46);}}
+ else g.log=`Tu ${a}, lui ${b}: pari.`;
+ g.phase=g.losses>=3?'bad':(g.round>=5||!g.hand.length)?'done':'next';}
+
+/* ---------- fine sessione e tempo ---------- */
+function finish(p,coins,msg){const g=S.g;if(!g)return;const id=g.id;const R=RIDES[id];
+ let earned;if(p<0){earned=p;if(has('Amore'))earned=Math.round(p/3);}else{const capped=Math.min(R.m,p);earned=Math.round(capped*factor(id)*g.greed*g.mult);}
+ S.pts=Math.max(0,S.pts+earned);const cg=Math.min(coins||0,id===8?2:1);S.coins+=cg;
+ if(earned>0){S.wins[id]=(S.wins[id]||0)+1;S.ridesWon[id]=1;S.fails=0;}else S.fails++;
+ for(const pl of S.pledges)if(pl.kind==='sessions'&&pl.left>0){pl.left--;pl.got+=Math.max(0,earned);if(earned<=0&&pl.refund>0){pl.refund--;S.coins+=g.paid;say('Rimborso del cliente soddisfatto: +'+g.paid+' gettoni.');}}
+ for(const pl of S.pledges)if(pl.kind==='entries'&&pl.left>0&&g.fromPledge===pl.cid){pl.left--;pl.got+=Math.max(0,earned);}
+ if(g.pledgeCheck)g.pledgeCheck(earned);
+ say(`${msg?msg+' ':''}${earned>=0?'+':''}${earned} punti${cg?', +'+cg+' gettoni':''}.${g.mult>1?` (×${g.mult})`:''}${g.greed>1?' (Avidità ×1,5)':''}`);
+ S.g=null;S.sessions++;advance(dur(id)+(g.extraT||0));}
+function advance(m){S.t+=m;resolvePledges(false);if(S.over)return;
+ if(S.pts>=300){resolvePledges(true);if(!S.over)end(S.soul.length?'win':'damned');return;}
+ if(S.t>=CLOSE+S.ext&&!S.g){resolvePledges(true);if(!S.over)end('close');return;}
+ if(!S.g)parkOffer();
+ if(!S.offer&&!S.g)maybeEvent();}
+function anyRideStartable(){return RIDES.some((r,i)=>!canStart(i));}
+function end(kind){if(S.over)return;if(typeof tokenAnim!=='undefined')tokenAnim++;S.over=kind;const n=S.soul.length;S.score=kind==='damned'||!n?0:S.pts+SC.FR*n+S.coins+(kind==='win'?SC.WISH:0);S.g=null;S.offer=null;S.event=null;}
+function leave(){resolvePledges(true);if(!S.over)end(S.pts>=300?'win':'close');}
+
+/* ---------- contratti ---------- */
+// cat: eco | opp (dentro un'attrazione) | cond | desp
+const K=[];const C=o=>K.push(o);
+const pick1=(...xs)=>xs.find(x=>has(x)&&!pledged(x));
+const anyFrag=()=>S.soul.find(x=>!pledged(x)&&COMMON.includes(x))||S.soul.find(x=>!pledged(x));
+const excl=()=>CH[S.who].x;
+// economici
+C({id:1,cat:'eco',t:'Il benvenuto',q:'Consideriamolo un piccolo investimento sulla sua felicità.',el:()=>S.t<60&&S.coins<=2,fr:()=>pick1('Prudenza'),b:'5 gettoni',go:()=>{S.coins+=5;},rel:()=>30});
+C({id:2,cat:'eco',t:'Un cliente importante',q:'I clienti migliori meritano un trattamento particolare.',el:()=>Object.keys(S.visits).length>=3&&S.coins<=3,fr:()=>pick1('Astuzia'),b:'7 gettoni',go:()=>{S.coins+=7;},rel:()=>25+(3-S.coins)*5});
+C({id:3,cat:'eco',t:'Il portafoglio vuoto',q:'Fortunatamente, il denaro non è l\'unica cosa che accettiamo.',el:()=>S.coins===0,fr:()=>pick1('Fortuna','Coraggio','Astuzia'),b:'8 gettoni',go:()=>{S.coins+=8;},rel:()=>60});
+C({id:4,cat:'eco',t:'L\'abbonamento',q:'Pagare ogni volta è così volgare.',el:()=>S.t<120&&S.coins<=4,fr:()=>pick1('Prudenza'),b:'3 ingressi gratuiti alle attrazioni ordinarie',go:()=>{S.free+=3;},rel:()=>28});
+C({id:7,cat:'eco',t:'Il prezzo della notte',q:'Con il passare delle ore, alcune cose acquistano valore.',el:()=>S.t>=180&&S.coins<=4,fr:()=>pick1('Coraggio'),b:'10 gettoni',go:()=>{S.coins+=10;},rel:()=>35+(300-S.pts)/10});
+C({id:8,cat:'eco',t:'Una questione personale',q:'Quella sua particolare qualità mi interessa moltissimo.',el:()=>S.t>=120&&S.coins<=4,fr:()=>pick1(excl()),b:'12 gettoni',go:()=>{S.coins+=12;},rel:()=>30});
+// condizionali
+C({id:48,cat:'cond',t:'Fiducia reciproca',q:'Per il momento mi basta la sua parola. E una firma.',el:()=>S.t<=CLOSE-80&&S.coins<=3&&S.pts<240,fr:()=>pick1('Fortuna','Astuzia','Coraggio'),b:'6 gettoni subito',cond:'conquistare 60 punti nuovi entro 45 minuti',go:f=>{S.coins+=6;S.pledges.push({cid:48,title:'Fiducia reciproca',frag:f,kind:'pts',goal:S.pts+60,deadline:S.t+5+45});},rel:()=>32});
+C({id:50,cat:'cond',t:'Il prestito di mezzanotte',q:'Non applichiamo interessi particolarmente elevati. Per i nostri standard.',el:()=>S.t<60&&S.coins<=3,fr:()=>pick1('Prudenza','Astuzia'),b:'7 gettoni subito',cond:'restituire 10 gettoni a mezzanotte (presi in automatico, se li hai)',go:f=>{S.coins+=7;S.pledges.push({cid:50,title:'Il prestito di mezzanotte',frag:f,kind:'coins',goal:10,deadline:120});},rel:()=>33});
+C({id:53,cat:'cond',t:'L\'esploratore',q:'Le persone curiose arrivano sempre molto lontano.',el:()=>S.t<=CLOSE-90&&S.coins<=4,fr:()=>pick1('Astuzia','Fortuna'),b:'4 gettoni subito',cond:'vincere punti in 3 attrazioni diverse entro 60 minuti',go:f=>{S.coins+=4;S.pledges.push({cid:53,title:'L\'esploratore',frag:f,kind:'explore',seen:{},goal:3,deadline:S.t+5+60});},rel:()=>28});
+C({id:54,cat:'cond',t:'Il cliente soddisfatto',q:'Da noi la soddisfazione del cliente è garantita.',el:()=>S.t<=CLOSE-100&&S.fails>=1,fr:()=>pick1('Prudenza','Coraggio'),b:'rimborso dell\'ingresso per le prossime 2 sessioni senza punti',cond:'fare almeno 60 punti nelle prossime 4 sessioni',go:f=>{S.pledges.push({cid:54,title:'Il cliente soddisfatto',frag:f,kind:'sessions',left:4,got:0,goal:60,refund:2});},rel:()=>26});
+C({id:55,cat:'cond',t:'La promessa',q:'Io credo in lei. Lei crede abbastanza in se stesso?',el:()=>S.pts>=200&&S.pts<300&&S.t<=CLOSE-60,fr:()=>pick1(excl(),'Coraggio','Fortuna'),b:'6 gettoni subito',cond:'realizzare il desiderio prima della chiusura',go:f=>{S.coins+=6;S.pledges.push({cid:55,title:'La promessa',frag:f,kind:'desire'});},rel:()=>40});
+// disperati
+C({id:56,cat:'desp',t:'L\'ultima occasione',q:'Manca così poco. Sarebbe un peccato rinunciare adesso.',el:()=>S.t>=240&&S.coins<=3&&S.pts<300,fr:()=>pick1('Fortuna','Astuzia','Prudenza'),b:'10 gettoni e punti raddoppiati nella prossima attrazione',go:()=>{S.coins+=10;S.mult=2;S.multSrc='L\'ultima occasione';},rel:()=>50+(S.pts>=200?20:0)});
+C({id:57,cat:'desp',t:'Dopo la chiusura',q:'Per lei possiamo tenere aperto ancora qualche minuto.',el:()=>S.t>CLOSE-20&&S.t<CLOSE&&S.pts>=200&&S.pts<300,fr:()=>pick1('Prudenza','Astuzia'),b:'25 minuti in più per una sola attrazione',go:()=>{S.ext=25;},rel:()=>55});
+C({id:58,cat:'desp',t:'Il gran finale',q:'Ogni spettacolo merita un finale memorabile.',el:()=>S.t>=270&&S.t<CLOSE-15&&S.soul.length>=2&&S.pts>=150&&S.pts<300,fr:()=>pick1('Coraggio','Fortuna'),b:'la prossima attrazione ordinaria è gratis e vale il triplo (oltre il limite)',go:()=>{S.free+=1;S.mult=3;S.multSrc='Il gran finale';},rel:()=>60});
+C({id:59,cat:'desp',t:'Un conto in sospeso',q:'Possiamo sempre rinegoziare. Non siamo mica dei mostri.',el:()=>S.pledges.some(p=>pledgeDanger(p)),fr:()=>{const p=S.pledges.find(p=>pledgeDanger(p));return S.soul.find(x=>x!==p.frag&&!pledged(x));},b:'annullo il contratto in pericolo e libero la garanzia',go:()=>{const p=S.pledges.find(pp=>pledgeDanger(pp));S.pledges=S.pledges.filter(x=>x!==p);say('Contratto «'+p.title+'» annullato.');},rel:()=>45});
+// opportunistici (dentro le attrazioni)
+C({id:9,cat:'opp',t:'Tre cartucce',q:'Non si giudica un tiratore da tre cartucce.',fr:()=>pick1('Fortuna','Prudenza'),b:'altri 3 colpi',go:()=>{S.g.shots+=3;S.g.phase='before';S.g.misses=0;}});
+C({id:11,cat:'opp',t:'Una mano più ferma',q:'Le tremano appena le mani. Posso rimediare.',fr:()=>pick1('Astuzia','Prudenza'),b:'barre più lente del 40% e altri 3 colpi',go:()=>{S.g.shots+=3;S.g.slow=1.4;S.g.phase='before';S.g.misses=0;}});
+C({id:14,cat:'opp',t:'Una piccola spinta',q:'A volte il destino ha bisogno di essere incoraggiato.',fr:()=>pick1('Prudenza','Coraggio'),b:'sposti il risultato fino a due settori',go:()=>{S.g.push2=true;}});
+C({id:18,cat:'opp',t:'Un suggerimento',q:'Gli specchi sono notoriamente poco sinceri.',fr:()=>pick1('Prudenza','Coraggio'),b:'restano solo due specchi, e un altro tentativo',go:()=>{const g=S.g;const wrong=[0,1,2,3,4,5].filter(i=>i!==g.answer&&!g.used.includes(i));const keep=wrong[Math.floor(g.rand()*wrong.length)];g.used=[0,1,2,3,4,5].filter(i=>i!==g.answer&&i!==keep);g.phase='before';}});
+C({id:22,cat:'opp',t:'L\'assicurazione',q:'Anche il terrore può essere assicurato.',fr:()=>pick1('Astuzia','Prudenza'),b:'se il tunnel ti prende, salvi metà del bottino',go:()=>{S.g.insured=true;}});
+C({id:24,cat:'opp',t:'La lanterna',q:'Fa meno paura quando si vede dove si mettono i piedi.',fr:()=>pick1('Fortuna','Coraggio'),b:'rischio −25% nei passaggi che restano',go:()=>{S.g.lantern=true;}});
+C({id:26,cat:'opp',t:'Il martello del gigante',q:'Forse le abbiamo dato un martello troppo leggero.',fr:()=>pick1('Astuzia','Fortuna'),b:'un altro colpo, con il 30% di forza in più',go:()=>{S.g.boost=1.3;S.g.phase='before';}});
+C({id:29,cat:'opp',t:'Un bicchiere in meno',q:'Non vorrei che tornasse a casa con un mal di testa.',fr:()=>pick1('Fortuna','Coraggio'),b:'tolgo un bicchiere vuoto e scegli di nuovo',go:()=>{const g=S.g;const w=[0,1,2].filter(i=>g.order[i]!==g.ball&&!g.used.includes(i));if(w.length)g.used.push(w[0]);g.phase='guess';}});
+C({id:32,cat:'opp',t:'Il pescatore paziente',q:'Le paperelle non hanno nessuna fretta.',fr:()=>pick1('Coraggio','Prudenza'),b:'5 turni in più',go:()=>{S.g.turns+=5;S.g.open=[];}});
+C({id:35,cat:'opp',t:'Anelli più grandi',q:'La misura non era quella giusta.',fr:()=>pick1('Fortuna','Prudenza'),b:'altri 3 anelli, più larghi del 40%',go:()=>{const g=S.g;g.shots+=3;g.tol=1.4;g.misses=0;g.phase='before';g.landing=null;}});
+C({id:36,cat:'opp',t:'Il vento si placa',q:'Posso chiederlo personalmente al vento.',fr:()=>pick1('Coraggio','Prudenza'),b:'altri 3 anelli senza vento',go:()=>{const g=S.g;g.shots+=3;g.noWind=true;g.misses=0;g.phase='before';g.landing=null;}});
+C({id:41,cat:'opp',t:'La musica continua',q:'Il musicista deve aver terminato il brano troppo presto.',fr:()=>anyFrag(),b:'ripeti il giro, con una zona più larga, e non perdi il frammento a caso',go:()=>{const g=S.g;g.zoneMul*=1.4;g.phase='before';}});
+C({id:46,cat:'opp',t:'Il jolly',q:'Avevo dimenticato questa nel taschino.',fr:()=>pick1('Fortuna','Prudenza'),b:'una carta 6 in più nella tua mano',go:()=>{S.g.hand.push(6);}});
+const KI=Object.fromEntries(K.map(k=>[k.id,k]));
+function pledgeDanger(p){if(p.kind==='pts')return p.deadline-S.t<=25&&S.pts<p.goal;if(p.kind==='coins')return p.deadline-S.t<=25&&S.coins<p.goal;if(p.kind==='explore')return p.deadline-S.t<=25&&Object.keys(p.seen).length<p.goal;if(p.kind==='desire')return S.t>=CLOSE-30&&S.pts<260;if(p.kind==='sessions')return p.left<=1&&p.got<p.goal;return false;}
+function offerOk(k){if((S.cUsed[k.id]||0)>=1)return false;if(S.rejected[k.id]!=null&&S.t-S.rejected[k.id]<60)return false;const f=k.fr();if(!f)return false;return f;}
+function parkOffer(){if(S.over||S.offer||S.g)return;if(S.t-S.lastOffer<30&&S.coins>0)return;
+ const c=K.filter(k=>k.cat!=='opp'&&!(k.cat==='cond'&&S.pledges.length)&&k.el()&&offerOk(k)).map(k=>({k,r:k.rel()+(S.rejected[k.id]!=null?-15:0)}));
+ if(!c.length)return;c.sort((a,b)=>b.r-a.r);const top=c.filter(x=>x.r>=c[0].r-5);const r=rng(S.seed+'|off|'+S.t)();const ch=top[Math.floor(r*top.length)].k;
+ S.offer={id:ch.id,fr:ch.fr(),where:'park'};S.lastOffer=S.t;}
+function rideOffer(id){const g=S.g;if(!g||g.offered)return;const k=KI[id];if(!k)return;const f=offerOk(k);if(!f)return;g.offered=true;g.offer={id,fr:f,where:'ride'};}
+function accept(confirmLast){const o=S.g&&S.g.offer?S.g.offer:S.offer;if(!o)return'none';const k=KI[o.id];const f=o.fr;
+ if(!has(f)||pledged(f))return'invalid';
+ const isPledge=k.cat==='cond';
+ if(!isPledge&&S.soul.length===1&&!confirmLast)return'confirm';
+ S.cUsed[k.id]=(S.cUsed[k.id]||0)+1;
+ if(!isPledge){S.soul=S.soul.filter(x=>x!==f);S.lostFr.push(f);S.sold++;}
+ k.go(f);
+ say(`✍ Firmato «${k.t}». ${isPledge?'In garanzia: '+FR[f].e+' '+f+'.':'Ceduto: '+FR[f].e+' '+f+'.'}`);
+ if(!isPledge)devilAfterLoss();
+ if(o.where==='ride')S.g.offer=null;else{S.offer=null;}
+ if(!S.soul.length){end('damned');return'ok';}
+ if(o.where==='park')advance(5);
+ return'ok';}
+function reject(){const o=S.g&&S.g.offer?S.g.offer:S.offer;if(!o)return;S.rejected[o.id]=S.t;say('<i>«Naturalmente. L\'offerta rimane valida ancora per poco.»</i>');if(o.where==='ride')S.g.offer=null;else S.offer=null;}
+function resolvePledges(final){for(const p of S.pledges.slice()){let met=null;
+  if(p.kind==='pts'){if(S.pts>=p.goal)met=true;else if(S.t>=p.deadline||final)met=false;}
+  if(p.kind==='coins'){if(S.t>=p.deadline||final){if(S.coins>=p.goal){S.coins-=p.goal;met=true;}else met=false;}}
+  if(p.kind==='explore'){for(const id in S.ridesWon)p.seen[id]=1;S.ridesWon={};if(Object.keys(p.seen).length>=p.goal)met=true;else if(S.t>=p.deadline||final)met=false;}
+  if(p.kind==='sessions'){if(p.got>=p.goal)met=true;else if(p.left<=0||final)met=false;}
+  if(p.kind==='desire'){if(S.pts>=300)met=true;else if(final)met=false;}
+  if(met===true){S.pledges=S.pledges.filter(x=>x!==p);say(`📜 «${p.title}» rispettato. ${FR[p.frag].e} ${p.frag} torna libero.`);}
+  if(met===false){S.pledges=S.pledges.filter(x=>x!==p);if(has(p.frag)){S.soul=S.soul.filter(x=>x!==p.frag);S.lostFr.push(p.frag);say(`<span class="bad">📜 «${p.title}» non rispettato: il proprietario riscuote ${FR[p.frag].e} ${p.frag}.</span>`);devilAfterLoss();if(!S.soul.length){end('damned');return;}}}}
+ if(!final)S.ridesWon=S.ridesWon;}
+function pledgeText(p){if(p.kind==='pts')return`${Math.max(0,p.goal-S.pts)} punti ancora, entro le ${clock(p.deadline)}`;if(p.kind==='coins')return`10 gettoni da restituire a mezzanotte`;if(p.kind==='explore')return`vincite in ${Object.keys(p.seen).length}/3 attrazioni, entro le ${clock(p.deadline)}`;if(p.kind==='sessions')return`${p.got}/60 punti, ${p.left} sessioni rimaste · rimborsi: ${p.refund}`;if(p.kind==='desire')return'300 punti prima delle 03:00';}
+/* vendita */
+function sellPrice(n){let p=FR[n].p;if(S.t>=180)p+=1;if(S.t>=240)p+=1;return p;}
+function sell(n,confirmLast){if(!has(n)||pledged(n)||S.over)return'invalid';if(S.soul.length===1&&!confirmLast)return'confirm';
+ const p=sellPrice(n);S.soul=S.soul.filter(x=>x!==n);S.lostFr.push(n);S.coins+=p;S.sold++;say(`Hai venduto ${FR[n].e} ${n} per ${p} gettoni.`);devilAfterLoss();if(!S.soul.length){end('damned');return'ok';}advance(5);return'ok';}
+
+/* ---------- eventi ---------- */
+const EV=[
+ {id:1,t:'Un bambino smarrito',x:'Piange vicino alla giostra: ha perso la mamma.',el:()=>S.t<120,a:['Aiutalo (15 minuti)',()=>{S.coins+=1;S.t+=15;return'La mamma lo ritrova, ti ringrazia e ti lascia un gettone.'+(has('Amore')?' Prima di andare, il bambino ti sussurra: «Il diavoletto si spara piano piano.»':'');}],b:'Tira dritto'},
+ {id:2,t:'Una moneta sotto il cavallo',x:'Sotto un cavallo della giostra luccica un gettone.',el:()=>true,a:['Raccoglila',()=>{S.coins+=1;return'Un gettone. Ancora tiepido.';}],b:'Lasciala'},
+ {id:4,t:'Il giostraio stanco',x:'Un giostraio fuma in disparte. Ha voglia di parlare.',el:()=>S.sessions>=2,a:['Fermati a parlare (10 minuti)',()=>{S.t+=10;S.free+=1;return'«Torna da me, ti faccio entrare gratis.» Un ingresso gratuito.';}],b:'Lascialo stare'},
+ {id:7,t:'Un biglietto omaggio',x:'Per terra, un biglietto stropicciato: «Ingresso gratuito».',el:()=>S.coins<=2,a:['Prendilo',()=>{S.free+=1;return'Un ingresso gratuito a un\'attrazione ordinaria.';}],b:'Lascialo lì'},
+ {id:10,t:'Il jukebox rotto',x:'Un jukebox suona a metà. Un calcio ben dato, e forse sputa qualcosa.',el:()=>S.t>=120,a:['Dagli un calcio (5 minuti)',()=>{S.t+=5;const r=rng(S.seed+'|jb|'+S.t)();if(r<.5){S.coins+=1;return'Clang. Un gettone!';}return'Niente. Solo Celentano, a metà.';}],b:'Lascia stare'},
+ {id:12,t:'La donna col fazzoletto nero',x:'Una vedova come te. Ti guarda e sa.',el:()=>CH[S.who].k==='vedova',a:['Parlale (10 minuti)',()=>{S.t+=10;S.coins+=2;return'«Non vendere il cuore. È l\'unica cosa che lui riconoscerà.» Ti mette in mano due gettoni.';}],b:'Abbassa gli occhi'},
+ {id:13,t:'Il tecnico del tiro',x:'Un ometto in tuta ti fa l\'occhiolino: «Le regolo il mirino, se vuole».',el:()=>(S.visits[0]||0)>=1,a:['Fatti aiutare (1 gettone)',()=>{if(S.coins<1)return'Non hai gettoni.';S.coins--;S.tune=1;return'Il prossimo tiro a segno avrà zone più larghe del 30%.';}],b:'No, grazie'},
+ {id:15,t:'L\'orologio fermo',x:'Il grande orologio del luna park segna le tre. Da sempre.',el:()=>S.t>=120,a:['Guarda bene (5 minuti)',()=>{S.t+=5;return'Il prossimo giro di ruota sarà: '+W8[nextWheel()][0]+'.';}],b:'Non guardare'},
+ {id:19,t:'Il visitatore senza ombra',x:'Un uomo elegante, senza ombra. «Ho qualcosa che le appartiene.»',el:()=>S.lostFr.length>=2&&S.soul.length<S.all.length,a:['Riscatta un frammento (9 gettoni)',()=>{if(S.coins<9)return'Non hai abbastanza gettoni. L\'uomo si allontana.';const f=S.all.find(x=>!has(x)&&!S.rebought);if(!f)return'Non c\'è niente da riscattare.';S.coins-=9;S.soul.push(f);S.rebought=1;return'Ti restituisce '+FR[f].e+' '+f+'. «Non lo dica al proprietario.»';}],b:'Non fidarti'},
+ {id:23,t:'Il premio sbagliato',x:'Il giostraio ti ha dato il premio sbagliato, e lo sa.',el:()=>S.sessions>=3,a:['Reclama',()=>{const r=rng(S.seed+'|ps|'+S.t)();if(r<.5){S.pts+=5;return'Ha ragione lei: +5 punti.';}S.coins=Math.max(0,S.coins-1);return'«Si sbaglia.» Discussione persa, e un gettone di mancia.';}],b:'Lascia perdere'},
+ {id:25,t:'Il quaderno perduto',x:'Un quaderno di appunti sulle attrazioni, dimenticato su una panchina.',el:()=>['scrittore','prestigiatore'].includes(CH[S.who].k),a:['Leggilo (5 minuti)',()=>{S.t+=5;S.forecast=nextWheel();return'C\'è scritto che la prossima ruota si fermerà su: '+W8[S.forecast][0]+'. Te lo segni.';}],b:'Lascialo lì'},
+ {id:27,t:'Lo zucchero filato',x:'Profumo di zucchero filato. Costa un gettone.',el:()=>S.coins>=1,a:['Compralo (1 gettone)',()=>{S.coins--;S.calm=1;return'Dolcissimo. Il prossimo tunnel ti farà un po\' meno paura (−10%).';}],b:'No'}];
+function maybeEvent(){if(S.over||S.event||S.offer)return;if(S.sessions-S.lastEv<2)return;const r=rng(S.seed+'|ev|'+S.sessions)();if(r>.5)return;
+ const el=EV.filter(e=>!(S.evDone||{})[e.id]&&e.el());if(!el.length)return;const e=el[Math.floor(rng(S.seed+'|evp|'+S.sessions)()*el.length)];S.event={id:e.id};S.lastEv=S.sessions;}
+function eventChoose(yes){if(!S.event)return;const e=EV.find(x=>x.id===S.event.id);S.evDone=S.evDone||{};S.evDone[e.id]=1;S.event=null;if(yes){const t0=S.t;say('🎪 '+e.a[1]());if(S.t>t0){const d=S.t-t0;S.t=t0;advance(d);}}else say('Tiri dritto.');}
+
+return{SC,rng,clock,FR,COMMON,CH,DAMNED,RIDES,W8,TG,FACT,TRICK,dur,newGame,get S(){return S},set S(x){S=x},has,pledged,factor,cost,canStart,begin,aim,lockAt,period,spin,shift,riskNow,tunnelStep,cupPick,duck,ringThrow,simulate,push,oraclePick,card,finish,advance,leave,end,accept,reject,KI,K,sell,sellPrice,EV,eventChoose,pledgeText,nextWheel,say,loseFrag,rideOffer,CLOSE};
+})();
+if(typeof module!=='undefined')module.exports=LP;
+</script>
+<script>
+'use strict';
+const L=LP;const $=id=>document.getElementById(id);let view='park',SEL=null,tokenAnim=0,confirmK=null;
+function todayKey(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});}
+function todayN(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,7))/864e5);}
+function startDaily(){const k=todayKey();const who=Math.floor(L.rng(k+'|chi')()*6);L.newGame(who,k+'|daily',true);go();}
+function startFree(who){L.newGame(who,todayKey()+'|free|'+Date.now(),false);go();}
+function go(){view='park';$('ovCover').classList.add('hide');$('ovRules').classList.remove('hide');render();}
+const S=()=>L.S;
+let AC=null,SND=true;function snd(type){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);const t=AC.currentTime;
+ const P={click:[660,.05,'triangle',.05],coin:[1320,.12,'square',.04],win:[523,.5,'triangle',.08],lose:[110,.4,'sawtooth',.06],devil:[73,.7,'sine',.12],bell:[1760,.9,'sine',.08]}[type]||[440,.1,'sine',.05];
+ o.type=P[2];o.frequency.setValueAtTime(P[0],t);if(type==='win'){o.frequency.setValueAtTime(523,t);o.frequency.setValueAtTime(659,t+.12);o.frequency.setValueAtTime(784,t+.24);}if(type==='lose')o.frequency.exponentialRampToValueAtTime(55,t+P[1]);
+ g.gain.setValueAtTime(P[3],t);g.gain.exponentialRampToValueAtTime(.0001,t+P[1]);o.start(t);o.stop(t+P[1]+.02);}catch(e){}}
+function toast(v,w,good){$('tv').textContent=v;$('tw').innerHTML=w||'';$('toast').classList.add('on');snd(good?'win':'lose');setTimeout(()=>$('toast').classList.remove('on'),1500);}
+function cupSvg(mark){return `<svg viewBox="0 0 80 96"><defs><linearGradient id="br" x1="0" x2="1"><stop offset="0" stop-color="#5a3a12"/><stop offset=".22" stop-color="#c8963e"/><stop offset=".38" stop-color="#fff0b8"/><stop offset=".55" stop-color="#d8a84a"/><stop offset="1" stop-color="#4a2e0c"/></linearGradient><linearGradient id="br2" x1="0" x2="1"><stop offset="0" stop-color="#3e270a"/><stop offset=".35" stop-color="#e9c46a"/><stop offset="1" stop-color="#3a2408"/></linearGradient></defs>
+<path d="M22 8 Q40 2 58 8 L72 84 Q40 92 8 84 Z" fill="url(#br)"/>
+<ellipse cx="40" cy="8" rx="18" ry="4.5" fill="#f6dc8e" stroke="#7a5418" stroke-width="1"/>
+<path d="M19 26 Q40 21 61 26 L62 31 Q40 26 18 31 Z" fill="url(#br2)" opacity=".9"/>
+<path d="M12 66 Q40 60 68 66 L69.5 72 Q40 66 10.5 72 Z" fill="url(#br2)" opacity=".9"/>
+<path d="M8 84 Q40 92 72 84 L73 89 Q40 98 7 89 Z" fill="#7a5418"/>
+<path d="M30 12 L24 80" stroke="#fff6d0" stroke-width="3" opacity=".35" stroke-linecap="round"/>
+${mark?'<path d="M34 44 l12 12 M46 44 l-12 12" stroke="#f4f0e6" stroke-width="3.2" stroke-linecap="round" opacity=".85"/>':''}</svg>`;}
+/* ---------- render ---------- */
+const FK=Object.keys(L.FR);function fsrc(n){return 'art/fr_'+FK.indexOf(n)+'.webp';}
+function fimg(n,lost){return `<img class="fc${lost?' x':''}" src="${fsrc(n)}" alt="">`;}
+function face(){const n=S()?S().soul.length:5;return 'art/owner_'+(n>=4?0:n>=2?1:2)+'.webp';}
+function chimg(i){return 'art/ch_'+i+'.webp';}
+function soulLevel(){const n=S().soul.length;document.body.style.filter=n>=5?'':n===4?'sepia(.12)':n===3?'sepia(.2) hue-rotate(-12deg) saturate(1.15)':n===2?'saturate(.7) sepia(.35) hue-rotate(-25deg) contrast(1.05)':n===1?'grayscale(.55) sepia(.5) hue-rotate(-35deg) contrast(1.15)':'grayscale(1)';}
+function hud(){const s=S();const c=L.CH[s.who];
+ $('hud').innerHTML=`<div class="r1"><div class="chip">🕰 ${L.clock(s.t)}</div><div class="chip">🪙 ${s.coins}${s.free?` <small>+${s.free} gratis</small>`:''}</div><div class="chip">★ ${s.pts}<small>/300</small></div><div class="pbar"><i style="width:${Math.min(100,s.pts/3)}%"></i></div><button id="sound">${SND?'🔊':'🔇'}</button></div>
+ <div class="souls">${s.all.map(n=>`<button class="soul ${s.soul.includes(n)?'':'lost'} ${L.pledged(n)?'pl':''}" data-f="${n}"><img src="${fsrc(n)}" alt="">${n}${L.pledged(n)?' 🔒':''}</button>`).join('')}</div>
+ <div style="font-size:11px;color:#b9a88e"><img class="av" src="${chimg(s.who)}" alt="">${c.n} · desiderio: ${c.w.toLowerCase()}${s.mult>1?` · <b style="color:#ffe2a0">prossima attrazione ×${s.mult}</b>`:''}${s.forecast!=null?' · 🔮 la ruota è prevista':''}</div>`;
+ $('hud').querySelectorAll('.soul').forEach(b=>b.onclick=()=>fragInfo(b.dataset.f));$('sound').onclick=()=>{SND=!SND;hud();};}
+function render(){const s=S();if(!s)return;soulLevel();hud();$('log').innerHTML=s.log.slice(0,3).map(l=>`<div>${l}</div>`).join('');
+ if(s.over){showEnd();return;}
+ if(s.g){if(wasPark){wasPark=false;scrollTo(0,0);}return renderRide();}
+ renderPark();
+ if(sheetKind==='modal')closeSheet();}
+const PX=[27,73],PY=[64,98,132,166,200,234,268,302,336];
+function parkPos(i){if(i<9)return[PX[i%2],PY[i]];return[[27,442],[73,442],[50,492]][i-9];}
+let parkY=0,wasPark=false;
+window.addEventListener('scroll',()=>{if(wasPark)parkY=scrollY;},{passive:true});
+function renderPark(){const s=S();const open=s.t>=120,dim=s.soul.length<=1?.35:.95;
+ let g='<svg viewBox="0 0 100 548" preserveAspectRatio="none">';
+ // sfondo: ruota e tendone
+ g+=`<g opacity=".32"><g class="wheel" ><circle cx="96" cy="150" r="26" fill="none" stroke="#c9a15a" stroke-width=".5"/>${[...Array(12)].map((_,k)=>{const a=k*Math.PI/6;return`<line x1="96" y1="150" x2="${96+26*Math.cos(a)}" y2="${150+26*Math.sin(a)}" stroke="#c9a15a" stroke-width=".3"/><circle cx="${96+26*Math.cos(a)}" cy="${150+26*Math.sin(a)}" r="1.1" fill="#ffd98a"/>`;}).join('')}</g><path d="M86 200 L96 150 L106 200" stroke="#c9a15a" stroke-width=".5" fill="none"/></g>`;
+ g+=`<path d="M-6 300 L10 270 L26 300 Z" fill="#3a1418" opacity=".5"/><path d="M-6 300 L10 270 L26 300" stroke="#c9a15a" stroke-width=".3" fill="none" opacity=".5"/>`;
+ // viale
+ let d='M50 52';for(let i=0;i<9;i++){const y=PY[i];d+=` S ${i%2?38:62} ${y-8} ${i%2?40:60} ${y}`;}d+=' S 50 380 50 400 S 50 450 50 500';
+ g+=`<path d="${d}" stroke="#2c1b20" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#3a262a" stroke-width="20" fill="none" stroke-dasharray="1.2 2.2" opacity=".7" stroke-linecap="round"/><path d="${d}" stroke="#ffcf8a" stroke-width=".4" fill="none" opacity=".12"/>`;
+ // pozzanghere
+ [[55,120],[44,250],[58,330],[48,440]].forEach(([x,y])=>g+=`<ellipse cx="${x}" cy="${y}" rx="6" ry="1.6" fill="#ffcf8a" opacity=".07"/>`);
+ // zona proibita
+ g+=`<rect x="0" y="380" width="100" height="168" fill="url(#rd)" opacity="${open?.9:.5}"/><defs><radialGradient id="rd" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#6a1018"/><stop offset="1" stop-color="#1a0609" stop-opacity="0"/></radialGradient></defs>`;
+ // cancello
+ const gy=388;g+=`<line x1="30" y1="${gy-12}" x2="30" y2="${gy+6}" stroke="#2a2a2a" stroke-width="1.6"/><line x1="70" y1="${gy-12}" x2="70" y2="${gy+6}" stroke="#2a2a2a" stroke-width="1.6"/><circle cx="30" cy="${gy-13}" r="1.2" fill="#c9a15a"/><circle cx="70" cy="${gy-13}" r="1.2" fill="#c9a15a"/>`;
+ if(!open){for(let x=31;x<70;x+=2.4)g+=`<line x1="${x}" y1="${gy-9+Math.abs(50-x)/8}" x2="${x}" y2="${gy+5}" stroke="#141414" stroke-width=".7"/>`;g+=`<line x1="30" y1="${gy-3}" x2="70" y2="${gy-3}" stroke="#141414" stroke-width=".8"/><line x1="30" y1="${gy+3}" x2="70" y2="${gy+3}" stroke="#141414" stroke-width=".8"/>`;}
+ else{for(let k=0;k<5;k++){g+=`<line x1="${30-k*1.6}" y1="${gy-8}" x2="${30-k*1.6}" y2="${gy+5}" stroke="#141414" stroke-width=".7"/><line x1="${70+k*1.6}" y1="${gy-8}" x2="${70+k*1.6}" y2="${gy+5}" stroke="#141414" stroke-width=".7"/>`;}}
+ // fili di lampadine tra le attrazioni
+ const pts=[...Array(12)].map((_,i)=>parkPos(i));let bi=0;
+ for(let i=0;i<11;i++){if(i===8)continue;const [x1,y1]=pts[i],[x2,y2]=pts[i+1];const ya=y1-20,yb=y2-20,mx=(x1+x2)/2,my=(ya+yb)/2+9;
+  g+=`<path d="M${x1} ${ya} Q${mx} ${my} ${x2} ${yb}" stroke="#5a3a24" stroke-width=".25" fill="none"/>`;
+  for(let t=.08;t<.95;t+=.11){const x=(1-t)*(1-t)*x1+2*(1-t)*t*mx+t*t*x2,y=(1-t)*(1-t)*ya+2*(1-t)*t*my+t*t*yb;const red=i>=9;
+   g+=`<circle class="tw" style="animation-delay:${(bi++*.37)%2.4}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".75" fill="${red?'#ff5a4a':bi%3?'#ffd98a':'#ff9a5a'}" opacity="${dim}"/>`;}}
+ g+='</svg>';
+ let h=`<div id="park">${g}<div class="gate-in"></div><div class="fog" style="left:0;top:22%"></div><div class="fog" style="left:10%;top:52%;animation-delay:-9s"></div><div class="fog" style="left:5%;top:84%;animation-delay:-17s"></div>`;
+ h+=`<div class="gatelb" style="top:${398/5.48}%">${open?'Il cancello è aperto':'🔒 Apre a mezzanotte'}</div>`;
+ L.RIDES.forEach((r,i)=>{const why=L.canStart(i);const mx=Math.round(r.m*L.factor(i));const [x,y]=parkPos(i);const lock=r.forb&&!open;
+  h+=`<button class="att ${why&&why!=='Gettoni insufficienti'?'off':''} ${r.forb&&!lock?'forb':''} ${s.wins[i]?'done':''}" data-r="${i}" style="left:${x}%;top:${(y-24)/5.48}%"><img src="art/ride_${r.k}.webp" alt="" loading="lazy"><span class="plq"><span class="nm">${r.n}</span><span class="pr"><b>${lock?'🔒':L.cost(i)?L.cost(i)+' 🪙':'gratis'}</b>${lock?'a mezzanotte':why==='Non c\'è più tempo'?'chiusa':'fino a '+mx+' ★'}</span></span></button>`;});
+ h+='</div><div id="dock">'+devilBox()+'</div>';
+ $('main').innerHTML=h;
+ if(!wasPark){if(s.t===0)parkY=0;wasPark=true;requestAnimationFrame(()=>scrollTo(0,parkY));}
+ $('main').querySelectorAll('.att').forEach(b=>b.onclick=()=>tapRide(+b.dataset.r));
+ bindDevil();}
+let tempt=null,devilLine='';
+function tapRide(i){const s=S();const why=L.canStart(i);snd('click');
+ if(!why){const p0=s.pts;if(L.begin(i)){tempt=null;render();}return;}
+ if(why==='Gettoni insufficienti'){const f=s.soul.filter(x=>!L.pledged(x)).sort((a,b)=>L.sellPrice(a)-L.sellPrice(b))[0];
+  tempt=f?{ride:i,fr:f}:null;devilLine=f?'':'«Mi dispiace. Nemmeno io faccio credito senza garanzie.»';snd('devil');render();return;}
+ devilLine=why==='Dopo mezzanotte'?'«Quella apre a mezzanotte. Le assicuro che ne vale l\'attesa.»':'«Purtroppo a quell\'ora chiudiamo. Le regole sono regole.»';render();}
+function devilLineAuto(){const s=S();const n=s.soul.length,miss=300-s.pts;
+ if(s.t>=120&&s.t<140)return'«Mezzanotte. Le attrazioni migliori sono appena state aperte.»';
+ if(s.pts>=240)return`«Le mancano ${miss} punti. Così poco.»`;
+ if(n===1)return'«Non vorrei sembrarle insistente.»';if(n===2)return'«Non pensi a quello che ha ceduto. Pensi a quello che potrebbe ancora ottenere.»';
+ if(s.coins<=1)return'«Il portafoglio è leggero, vedo. Possiamo sempre parlarne.»';
+ if(s.t<20)return'«Benvenuto. Faccia pure un giro: il primo è sempre il più bello.»';
+ return['«Si diverte? Lo vedo dalla sua faccia.»','«La notte è giovane. Lei un po\' meno.»','«Qui nessuno perde. Si cambia soltanto idea.»','«Ha già scelto la prossima?»'][Math.floor(s.t/20)%4];}
+function devilBox(){const s=S();let inner='';
+ if(s.offer){const o=s.offer,k=L.KI[o.id],pl=k.cat==='cond';inner=`<b>${k.t}.</b> «${k.q}»<div class="mini">Ricevi <b>${k.b}</b>. ${pl?'In garanzia':'In cambio'}: ${L.FR[o.fr].e} <b>${o.fr}</b>${pl?' — '+k.cond:''}.${s.soul.length===1&&!pl?' <b>È il tuo ultimo frammento.</b>':''}</div><div class="acts"><button class="no" data-d="no">No, grazie</button><button class="lk" data-d="info">?</button><button class="yes" data-d="yes">Firmo</button></div>`;}
+ else if(s.event){const e=L.EV.find(x=>x.id===s.event.id);inner=`<b>${e.t}.</b> ${e.x}<div class="acts"><button class="no" data-d="eno">${e.b}</button><button class="yes" data-d="eyes">${e.a[0]}</button></div>`;}
+ else if(tempt){const p=L.sellPrice(tempt.fr);inner=`«Le manca qualche gettone per ${L.RIDES[tempt.ride].n.toLowerCase()}? Le offro <b>${p} gettoni</b> per un po' della sua ${L.FR[tempt.fr].e} <b>${tempt.fr}</b>.»<div class="mini">Perdi la capacità e ${L.SC.FR} punti di punteggio finale.${s.soul.length===1?' <b>È l\'ultimo frammento.</b>':''}</div><div class="acts"><button class="no" data-d="tno">No</button><button class="yes" data-d="tyes">Affare fatto</button></div>`;}
+ else inner=devilLine||devilLineAuto();
+ const ev=s.event&&!s.offer;
+ return`<div id="devil"><img src="${ev?'art/ride_dead_carousel.webp':face()}" alt=""><div class="bub">${inner}</div></div><div class="bot"><button id="bBank">⚖ Banco</button><button id="bPacts">📜 Contratti${s.pledges.length?' ('+s.pledges.length+')':''}</button><button id="bLeave">🚪 A casa</button></div>`;}
+function bindDevil(){const s=S();let armed=false;
+ $('main').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d;snd('click');
+  if(d==='no'){L.reject();devilLine='';render();}
+  if(d==='info'){showOffer(s.offer);}
+  if(d==='yes'){const r=L.accept(armed);if(r==='confirm'){armed=true;b.textContent='Ultimo! Sicuro?';return;}snd('devil');devilLine='«È stato un piacere.»';render();}
+  if(d==='eno'){L.eventChoose(false);render();}if(d==='eyes'){L.eventChoose(true);snd('coin');render();}
+  if(d==='tno'){tempt=null;devilLine='«Come preferisce. Io resto qui.»';render();}
+  if(d==='tyes'){const r=L.sell(tempt.fr,armed);if(r==='confirm'){armed=true;b.textContent='Ultimo! Sicuro?';return;}const t=tempt;tempt=null;snd('coin');devilLine='«È stato un piacere fare affari con lei.»';if(!S().over&&!L.canStart(t.ride)){L.begin(t.ride);}render();}});
+ $('bBank').onclick=bank;$('bPacts').onclick=pacts;$('bLeave').onclick=leaveAsk;}
+/* ---------- schede ---------- */
+let sheetKind='';function sheet(h,k){sheetKind=k||'';$('sheetc').innerHTML=h;$('sheet').classList.remove('hide');}
+function closeSheet(){$('sheet').classList.add('hide');sheetKind='';}
+$('sheet').onclick=e=>{if(e.target.id==='sheet'&&!S().offer&&!S().event)closeSheet();};
+function fragInfo(n){const s=S();const F=L.FR[n];sheet(`<img src="${fsrc(n)}" style="float:left;width:86px;border-radius:8px;margin:0 12px 6px 0;${s.soul.includes(n)?'':'filter:grayscale(1)'}"><h3>${n}</h3><p>${F.d}</p><p style="font-size:13px">${s.soul.includes(n)?(L.pledged(n)?'🔒 In garanzia: non puoi venderlo finché il patto è aperto.':'Al banco vale '+L.sellPrice(n)+' gettoni.'):'Ceduto. La capacità non c\'è più.'}</p><div class="acts"><button class="no" onclick="closeSheet()">Chiudi</button></div>`);}
+function bank(){const s=S();confirmK=null;
+ sheet(`<h3>⚖ Banco delle anime</h3><p class="q">«Tutto ha un prezzo. Anche ciò che non ne ha.»</p>${s.soul.map(n=>`<div class="row" style="align-items:center"><b>${fimg(n)}${n}</b><span style="flex:1">${L.pledged(n)?'🔒 in garanzia':L.sellPrice(n)+' gettoni'}</span><button class="yes" data-s="${n}" ${L.pledged(n)?'disabled':''} style="min-height:38px">Vendi</button></div>`).join('')}<p style="font-size:12px;font-family:Inter">Vendere costa 5 minuti. Perdi la capacità e 25 punti di punteggio finale.</p><div class="acts"><button class="no" onclick="closeSheet()">Indietro</button></div>`);
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const n=b.dataset.s;const last=S().soul.length===1;
+  if(confirmK!==n){confirmK=n;b.textContent=last?'È l\'ultimo! Confermi?':'Confermi?';return;}
+  const r=L.sell(n,true);closeSheet();render();});}
+function pacts(){const s=S();sheet(`<h3>📜 I tuoi contratti</h3>${s.pledges.length?s.pledges.map(p=>`<div class="row"><b>${p.title}</b><span>${L.FR[p.frag].e} ${p.frag} in garanzia · ${L.pledgeText(p)}</span></div>`).join(''):'<p>Nessun contratto aperto.</p>'}${s.free?`<p style="font-family:Inter;font-size:13px">Ingressi gratuiti: ${s.free}</p>`:''}<div class="acts"><button class="no" onclick="closeSheet()">Chiudi</button></div>`);}
+function leaveAsk(){const s=S();sheet(`<h3>Tornare a casa?</h3><p>Sono le ${L.clock(s.t)}. Hai ${s.pts} punti${s.pts<300?': il desiderio non si avvera':''}.${s.pledges.length?' I contratti aperti verranno chiusi adesso: chi non è rispettato, si paga.':''}</p><div class="acts"><button class="no" onclick="closeSheet()">Resto</button><button class="yes" id="bGoHome">Vado</button></div>`);$('bGoHome').onclick=()=>{closeSheet();L.leave();render();};}
+function offerCard(o,inline){const k=L.KI[o.id];const s=S();const pl=k.cat==='cond';const last=s.soul.length===1&&!pl;
+ return`<img class="${inline?'':'face'}" src="${face()}" alt=""><h3 style="${inline?'margin:0;font-size:18px;color:#6a1a1e':''}">${k.t}</h3><div class="q">«${k.q}»</div>
+ <div class="row"><b>Ricevi</b><span>${k.b}</span></div>
+ <div class="row"><b>${pl?'Garanzia':'Cedi'}</b><span>${L.FR[o.fr].e} ${o.fr}${pl?' (resta tuo se rispetti il patto)':' — '+L.FR[o.fr].d.split('.')[0].toLowerCase()}</span></div>
+ ${pl?`<div class="row"><b>Condizione</b><span>${k.cond}. Altrimenti il proprietario riscuote ${o.fr}.</span></div>`:''}
+ <div class="row"><b>Ti restano</b><span>${s.soul.length-(pl?0:1)} frammenti${last?' — <b style="color:#a01818">è l\'ultimo: perderesti tutto</b>':''}</span></div>
+ <div class="acts"><button class="no" id="oNo">Rifiuto</button><button class="yes" id="oYes">${last?'Firmo comunque':'Firmo'}</button></div>`;}
+function bindOffer(){let armed=false;$('oNo').onclick=()=>{L.reject();closeSheet();devilLine='';render();};
+ $('oYes').onclick=()=>{const r=L.accept(armed);if(r==='confirm'){armed=true;$('oYes').textContent='Sicuro? Ultimo frammento';return;}closeSheet();render();};}
+function showOffer(o){sheet(offerCard(o),'modal');bindOffer();}
+function showEvent(){const e=L.EV.find(x=>x.id===S().event.id);sheet(`<h3>${e.t}</h3><p>${e.x}</p><div class="acts"><button class="no" id="eNo">${e.b}</button><button class="yes" id="eYes">${e.a[0]}</button></div>`,'modal');
+ $('eNo').onclick=()=>{L.eventChoose(false);closeSheet();render();};$('eYes').onclick=()=>{L.eventChoose(true);closeSheet();render();};}
+/* ---------- attrazioni ---------- */
+function rideHead(){const s=S(),g=s.g,R=L.RIDES[g.id];return`<div class="rhead"><img src="art/ride_${R.k}.webp"><div class="tt"><h2>${R.n}</h2><button class="qm" onclick="document.querySelector('.rules').classList.toggle('open')">?</button><small>rendimento ${Math.round(L.factor(g.id)*100)}%${g.mult>1?' · ×'+g.mult:''}${g.greed>1?' · Avidità ×1,5':''} · max ${R.m} punti</small></div></div><p class="rules">${R.r}</p>`;}
+function btn(t,a,cls='',dis=false){return`<button class="${cls}" data-a="${a}" ${dis?'disabled':''}>${t}</button>`;}
+function abil(fr,t,a){return L.has(fr)?btn(`${L.FR[fr].e} ${fr}: ${t}`,a,'abil'):'';}
+function extras(){const s=S(),g=s.g;let h='';if(g.phase==='moving'||g.phase==='aim')return'';
+ if(L.has('Inganno')&&!g.trick&&L.TRICK[g.id]&&g.phase!=='done'&&g.phase!=='bad'&&g.phase!=='win')h+=btn(`🎩 Inganno: ${L.TRICK[g.id]}`,'trick','abil');
+ if(L.has('Avidità')&&L.RIDES[g.id].greed&&g.greed===1&&!g.started&&s.coins>=L.RIDES[g.id].c)h+=btn(`💰 Avidità: paga altri ${L.RIDES[g.id].c} gettoni, premio ×1,5`,'greed','abil');
+ return h;}
+function oppHtml(){const s=S(),g=s.g;if(!g.offer)return'';const o=g.offer,k=L.KI[o.id];
+ return`<div id="devil"><img src="${face()}" alt=""><div class="bub"><b>${k.t}.</b> «${k.q}»<div class="mini">Ricevi <b>${k.b}</b>. In cambio: ${L.FR[o.fr].e} <b>${o.fr}</b>.${s.soul.length===1?' <b>È il tuo ultimo frammento.</b>':''}</div><div class="acts"><button class="no" id="oNo">No</button><button class="yes" id="oYes">${s.soul.length===1?'Firmo comunque':'Firmo'}</button></div></div></div>`;}
+function renderRide(){const s=S(),g=s.g,id=g.id;let h=rideHead()+`<div class="stat"><span>bottino ${g.bag}</span>${g.shots!=null&&[0,7].includes(id)?`<span>colpi ${g.shots}</span>`:''}${id===6?`<span>turni ${g.turns}</span>`:''}${id===8?`<span>spinte ${g.moves} · gettoni ${g.money}</span>`:''}</div><div class="msg">${g.log||''}</div>`;
+ h+=`<div id="game">${gameHtml()}</div>`+oppHtml()+`<div class="stack" style="margin-top:8px">${extras()}</div>`;
+ $('main').innerHTML=h;bindRide();if(g.offer)bindOffer();
+ if(g.phase==='aim')animate();
+ const wt=$('wt');if(wt)requestAnimationFrame(()=>requestAnimationFrame(()=>{wt.style.bottom=wt.dataset.v+'px';if(g.bag>=30)setTimeout(()=>snd('bell'),800);}));}
+function track(){const g=S().g;const c=g.centers[g.stage],w=g.width;return`<div class="track"><div class="zone" style="left:${Math.max(0,c-w/2)}%;width:${Math.min(100,w)}%"></div><div class="needle" id="needle" style="left:0"></div></div>`;}
+function gameHtml(){const s=S(),g=s.g,id=g.id,H=L.has;
+ if(g.phase==='aim'){const lbl=id===4?(g.stage?'Impatto: al centro':'Forza: in alto'):id===9?`Giro ${g.depth+1}: resta in sella`:g.stage?'Forza':'Precisione';return`<p class="serif" style="font-size:18px;margin:4px 0">${lbl}</p>${track()}${btn('FERMA','lock','gold big')}`;}
+ if(id===0){if(g.phase==='before'||g.phase==='shot'&&g.shots>0)return`<div class="stack">${g.targets.map((t,i)=>btn(`${['🦆','🔔','😈'][i]} ${t[0]} · ${t[1]} punti · zona ${Math.round(t[2]*g.zoneMul)}%`,'aim:'+i,'big')).join('')}${H('Prudenza')&&g.bag?btn('🏮 Prudenza: ritira '+g.bag,'cash'):''}</div>`;
+  return`<div class="stack">${H('Fortuna')&&!g.fort&&g.misses?btn('🍀 Fortuna: un colpo in più','fortshot','abil'):''}${btn('Ritira '+g.bag+' punti','cash','gold big')}</div>`;}
+ if(id===1){const sec=360/8;let svg=`<svg viewBox="-110 -110 220 220" style="max-width:260px;margin:0 auto"><g id="wheel" style="transition:transform 2.2s cubic-bezier(.2,.8,.2,1);transform:rotate(${g.index==null?0:-(g.index*sec+sec/2)}deg)">`;
+  L.W8.forEach((w,i)=>{const a0=(i*sec-90)*Math.PI/180,a1=((i+1)*sec-90)*Math.PI/180;const col=w[1]<0?'#3a0f14':w[1]>=50?'#c79a4a':w[1]>0||w[2]?'#8a2a2e':'#2a1a1f';
+   svg+=`<path d="M0 0 L${100*Math.cos(a0)} ${100*Math.sin(a0)} A100 100 0 0 1 ${100*Math.cos(a1)} ${100*Math.sin(a1)} Z" fill="${col}" stroke="#e9c27a" stroke-width="1.5"/>`;
+   const am=((i+.5)*sec-90)*Math.PI/180;svg+=`<text x="${62*Math.cos(am)}" y="${62*Math.sin(am)+4}" fill="#ffe9c9" font-size="10" text-anchor="middle" transform="rotate(${(i+.5)*sec} ${62*Math.cos(am)} ${62*Math.sin(am)})">${w[0]}</text>`;});
+  svg+=`</g><polygon points="-8,-112 8,-112 0,-94" fill="#ffe2a0"/><circle r="10" fill="#e9c27a"/></svg>`;
+  if(g.phase==='before')return svg+btn('Gira la ruota','spin','gold big');
+  const W=L.W8[g.index];let h=svg+`<p class="serif" style="text-align:center;font-size:20px;color:#ffe2a0;margin:4px">${W[0]}</p><div class="stack">`;
+  if(H('Fortuna')&&!g.fort)h+=btn('🍀 Fortuna: rigira','respin','abil');
+  const shifts=(H('Astuzia')&&!g.ast?1:0)+(g.push2?2:0)+(g.trickShift?1:0)-(g.shifted||0);
+  if(shifts>0)h+=`<div class="two">${btn('← '+L.W8[(g.index+7)%8][0],'shift:-1','abil')}${btn(L.W8[(g.index+1)%8][0]+' →','shift:1','abil')}</div><small style="color:#b9a88e">Spostamenti disponibili: ${shifts}</small>`;
+  return h+btn('Accetta: '+W[0],'wheelok','gold big')+'</div>';}
+ if(id===2){let h=`<p class="serif" style="font-size:16px">Esattamente <b>${g.nTrue}</b> di questi tre indizi ${g.nTrue===1?'è vero':'sono veri'}. Lo specchio giusto…</p><div class="opp" style="font-size:15px">${g.clues.map(c=>'· '+c).join('<br>')}${H('Astuzia')?`<br><span style="color:#2a6a3a">🗝 Certamente vero: ${g.extra[0].toLowerCase()}</span>`:''}${H('Immaginazione')&&g.extra[1]?`<br><span style="color:#5a3a8a">🪶 Certamente vero: ${g.extra[1].toLowerCase()}</span>`:''}</div>`;
+  h+=`<div class="three">${[0,1,2,3,4,5].map(i=>btn('🪞 '+(i+1),'mirror:'+i,'big',g.phase!=='before'||g.used.includes(i))).join('')}</div>`;
+  if(g.phase==='win')h+=btn('Ritira 30 punti','cash','gold big');if(g.phase==='bad')h+=`<div class="stack" style="margin-top:7px">${H('Fortuna')&&!g.fort?btn('🍀 Fortuna: un altro specchio','retry','abil'):''}${btn('Esci a mani vuote','fail')}</div>`;return h;}
+ if(id===3){const P=[10,20,45];let h=`<div class="three">${P.map((p,i)=>`<div class="opp" style="text-align:center;padding:6px;${i<g.depth?'opacity:.5':''}">${i<g.depth?'✓':'🚪'}<br>${p} pt<br><small>${Math.round((g.risk[i]-(H('Coraggio')?.1:0)-(g.lantern?.25:0))*100)}%</small></div>`).join('')}</div>`;
+  if(g.phase==='before')return h+`<p class="serif">Prossimo passaggio: <b>${P[g.depth]} punti</b>, rischio <b>${Math.round(L.riskNow()*100)}%</b>.</p><div class="stack">${btn('Avanza nel buio','tstep','gold big')}${g.bag&&H('Prudenza')?btn('🏮 Prudenza: esci con '+g.bag,'cash','abil'):''}</div>`;
+  if(g.bad)return h+`<div class="stack">${H('Fortuna')&&!g.fort?btn('🍀 Fortuna: riprova il passaggio','tretry','abil'):''}${btn('Accetta: '+(g.insured||H('Amore')?'salvi '+Math.floor(g.bag/2):'perdi tutto'),'tlose')}</div>`;
+  return h+btn('Avanti','tok','gold big');}
+ if(id===4){const v=g.bag||0;return`<div style="display:flex;gap:12px;align-items:flex-end;justify-content:center;height:170px;margin:6px 0"><div style="width:36px;height:160px;background:#2a1a1f;border:2px solid #e9c27a;border-radius:8px;position:relative"><div id="wt" style="position:absolute;left:4px;right:4px;bottom:4px;height:14px;background:#ffe2a0;border-radius:4px;transition:bottom .9s cubic-bezier(.2,.9,.3,1)" data-v="${4+v/35*140}"></div><div style="position:absolute;top:-16px;left:6px">🔔</div></div><div class="serif" style="font-size:28px;color:#ffe2a0">${v} / 35</div></div>${g.phase==='before'?btn('Solleva il martello','aim:0','gold big'):`<div class="stack">${H('Fortuna')&&!g.fort?btn('🍀 Fortuna: un altro colpo (tieni il migliore)','hretry','abil'):''}${btn('Ritira '+v+' punti','cash','gold big')}</div>`}`;}
+ if(id===5){const lift=g.phase==='watch'||g.phase==='win'||g.phase==='bad';let h=`<div class="cups">${g.order.map((n,i)=>{const has=n===g.ball;return`<div class="cup ${lift&&has?'up':''} ${g.used.includes(i)&&g.phase==='guess'?'dim':''}" data-c="${i}" ${g.phase==='guess'&&!g.used.includes(i)?`data-a="cup:${i}" style="cursor:pointer"`:''}><span class="sh"></span>${has&&lift?'<div class="ball"></div>':''}${cupSvg(g.marked&&has)}</div>`;}).join('')}</div>`;
+  if(g.phase==='watch')return h+btn('Mescola','mix','gold big');if(g.phase==='moving')return h+'<p class="serif" style="text-align:center">Segui la pallina…</p>';
+  if(g.phase==='guess')return h+`<div class="three">${[0,1,2].map(i=>btn('Questo','cup:'+i,'big',g.used.includes(i))).join('')}</div>`;
+  if(g.phase==='win')return h+btn('Ritira 30 punti','cash','gold big');
+  return h+`<div class="stack">${H('Fortuna')&&!g.fort?btn('🍀 Fortuna: scegli ancora','cretry','abil'):''}${btn('Esci a mani vuote','fail')}</div>`;}
+ if(id===6){const canCash=g.turns<=0||g.matched.length>=8||H('Prudenza');return`<div class="ducks">${g.pool.map((n,i)=>{const op=g.open.includes(i)||g.matched.includes(i);const pk=g.peek.includes(i)&&!op;return`<button data-a="duck:${i}" class="${g.matched.includes(i)?'m':op&&n==='☠'?'c':''}" ${g.turns<=0||op||g.open.length>=2?'disabled':''}>${op?n:pk?'<span style="opacity:.55">'+n+'</span>':'🦆'}</button>`}).join('')}</div>
+  <div class="stack" style="margin-top:8px">${g.open.length===2&&g.turns>0&&g.matched.length<8?btn('Ributta in acqua','dnext','gold'):''}${canCash?btn((H('Prudenza')&&g.turns>0&&g.matched.length<8?'🏮 Prudenza: ':'')+'Ritira '+g.bag+' punti','cash','gold big'):''}</div>`;}
+ if(id===7){let h=`<div id="ring">${ringSvg()}</div>`;if(g.phase==='before')h+=`<label class="serif">Direzione</label><input type="range" min="-90" max="90" value="${g.angle}" data-rg="angle"><label class="serif">Forza</label><input type="range" min="0" max="100" value="${g.power}" data-rg="power"><p style="font-size:12px;color:#b9a88e">Vento: ${g.noWind?'nessuno':H('Astuzia')||g.trickWind?(g.wind>0?'→ ':g.wind<0?'← ':'')+Math.abs(g.wind):'ignoto'}${H('Prudenza')?' · 🏮 la linea tratteggiata è la traiettoria senza vento':''}</p>`+btn('Lancia','throw','gold big');
+  else h+=g.shots>0?btn('Prossimo anello','rnext','gold big'):`<div class="stack">${H('Fortuna')&&!g.fort&&g.bag===0?btn('🍀 Fortuna: un anello in più','rfort','abil'):''}${btn('Ritira '+g.bag+' punti','cash','gold big')}</div>`;return h;}
+ if(id===8){let h=`<div class="coins">${g.board.flat().map(n=>`<div>${['·','🪙','🪙','⭐'][n]}</div>`).join('')}</div><div class="coins" style="background:none;padding:6px 0 0">${[0,1,2,3,4].map(i=>btn('⬇','push:'+i,'',!g.moves)).join('')}</div>`;
+  if(H('Astuzia'))h+=`<p style="font-size:12px;color:#cfeed4">🗝 Cosa cade: ${[0,1,2,3,4].map(i=>{const o=L.simulate(g.board,i,g.strong).out;return o.length?o.map(v=>v===3?'⭐':'🪙').join(''):'—';}).join(' | ')}</p>`;
+  return h+`<p style="font-size:12px;color:#b9a88e">Le monete in fondo cadono nella vaschetta. ⭐ = 10 punti, 🪙 = un gettone (al massimo 2 per sessione).</p>`+btn('Ritira','ccash','gold big');}
+ if(id===9){if(g.phase==='before')return`<p class="serif">Giri fatti: ${g.depth}/3 · bottino ${g.bag}. Prossimo giro: zona ${Math.round(g.zones[g.depth]*g.zoneMul)}%, più veloce.</p><div class="stack">${btn(g.depth?'Ancora un giro':'Sali sul cavallo','aim:0','gold big')}${g.depth?btn('Scendi con '+g.bag+' punti','cash'):''}</div>`;
+  return`<div class="stack">${H('Fortuna')&&!g.fort?btn('🍀 Fortuna: rifai il giro','gretry','abil'):''}${btn('Paga: un frammento a caso, e niente punti','gpay')}</div>`;}
+ if(id===10){let h=`<p class="serif">«Vedo la prossima ruota… si fermerà su un settore ${g.future%2?'dispari':'pari'}, contando da zero, da «Nulla».»</p>${H('Astuzia')?`<p style="color:#cfeed4">🗝 È nella ${g.future<4?'prima':'seconda'} metà della ruota.</p>`:''}${H('Immaginazione')||g.trickHint?`<p style="color:#d8c2ff">🪶 ${L.W8[g.future][1]>0||L.W8[g.future][2]>0?'Porta qualcosa di buono.':'Non porta niente di buono.'}</p>`:''}<div class="stack">${g.options.map(i=>btn(i+' · '+L.W8[i][0],'orc:'+i,'',g.phase!=='before'||g.used.includes(i))).join('')}</div>`;
+  if(g.phase==='win')h+=btn('Ritira 15 punti e la profezia','ocash','gold big');if(g.phase==='bad')h+=`<div class="stack" style="margin-top:7px">${H('Fortuna')&&!g.fort?btn('🍀 Fortuna: riprova','oretry','abil'):''}${btn('Esci','fail')}</div>`;return h;}
+ if(id===11){let h=`<p class="serif">Mano ${g.round+1}/5 · vinte ${g.wins} · perse ${g.losses}/3${g.shield?' · 🍀 una sconfitta annullabile':''}</p>`;
+  if(g.phase==='before'||g.phase==='next'){const nx=g.enemy[0];h+=(L.has('Astuzia')?`<p style="color:#cfeed4">🗝 La sua prossima carta è ${nx>=3?'alta (3–5)':'bassa (1–2)'}.</p>`:'')+(g.reveal?`<p style="color:#d8c2ff">🎩 La sua prossima carta è un ${nx}.</p>`:'')+`<div class="cards">${g.hand.map((n,i)=>btn(n,'card:'+i)).join('')}</div>`+(g.round&&L.has('Prudenza')?btn('🏮 Prudenza: alzati con '+g.bag,'cash','abil'):'');return h;}
+  if(g.phase==='bad')return h+btn('Tre sconfitte: paga un frammento a caso','ppay','gold big');return h+btn('Ritira '+g.bag+' punti','cash','gold big');}
+ return'';}
+function ringSvg(){const g=S().g;const x=160+g.angle*1.6,y=230-g.power*2.15;return`<svg viewBox="0 0 320 260"><rect width="320" height="260" rx="10" fill="#2a1a1f"/>${g.tgt.map(b=>`<circle cx="${b[0]}" cy="${b[1]}" r="${b[3]*g.tol}" fill="#4d6a46" stroke="#e9c27a"/><text x="${b[0]}" y="${b[1]+4}" fill="#fff" font-size="12" text-anchor="middle">${b[2]}</text>`).join('')}${L.has('Prudenza')?`<path d="M160 235 Q${(160+x)/2} ${y-40} ${x} ${y}" stroke="#ffe2a0" stroke-dasharray="5 5" fill="none"/>`:''}<circle cx="160" cy="240" r="7" fill="#e9c27a"/>${g.landing?`<circle cx="${g.landing[0]}" cy="${g.landing[1]}" r="11" stroke="#ffe2a0" fill="none" stroke-width="3"/>`:''}</svg>`;}
+function animate(){const tok=++tokenAnim;const t0=performance.now();const per=L.period();S().g.position=0;
+ function fr(now){const g=S().g;if(tok!==tokenAnim||!g||g.phase!=='aim')return;const f=((now-t0)%per)/per;g.position=(f<.5?f*2:2-f*2)*100;const e=$('needle');if(e)e.style.left=`calc(${g.position}% - 2px)`;requestAnimationFrame(fr);}
+ requestAnimationFrame(fr);}
+function bindRide(){$('main').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a));
+ $('main').querySelectorAll('[data-rg]').forEach(r=>r.oninput=()=>{S().g[r.dataset.rg]=+r.value;$('ring').innerHTML=ringSvg();});}
+function act(a){const s=S(),g=s.g;if(!g)return;const [k,v]=a.split(':');const i=+v;
+ if(k!=='greed'&&k!=='trick')g.started=true;
+ switch(k){
+  case'aim':L.aim(i);break;
+  case'lock':tokenAnim++;L.lockAt(g.position||0);snd('click');break;
+  case'cash':return done(()=>L.finish(g.bag,0));
+  case'fail':return done(()=>L.finish(0,0));
+  case'fortshot':g.fort=true;g.shots++;g.phase='before';break;
+  case'spin':L.spin();snd('click');render();return;
+  case'respin':g.fort=true;g.index=null;g.next=Math.floor(g.rand()*8);L.spin();break;
+  case'shift':L.shift(i);g.shifted=(g.shifted||0)+1;if(L.has('Astuzia'))g.ast=true;break;
+  case'wheelok':{const W=L.W8[g.index];let p=W[1];if(p<0&&L.has('Fede')&&!s.faith){s.faith=true;p=0;L.say('✝ La fede annulla la maledizione.');}return done(()=>L.finish(p,W[2],W[0]+'.'));}
+  case'mirror':g.used.push(i);if(i===g.answer){g.phase='win';g.bag=30;g.log='Dietro lo specchio c\'è il premio.';}else{g.phase='bad';g.log='Solo il tuo riflesso, che ride.';L.rideOffer(18);}break;
+  case'retry':g.fort=true;g.phase='before';break;
+  case'tstep':L.tunnelStep();if(!g.bad&&g.depth===2&&!g.lanternOff)L.rideOffer(24);if(!g.bad&&g.bag+[10,20,45][g.depth-1]>=20&&g.depth<3)L.rideOffer(22);break;
+  case'tok':g.bag+=[10,20,45][g.depth-1];if(g.depth===3)return done(()=>L.finish(g.bag,0,'Sei uscito dal tunnel.'));g.phase='before';break;
+  case'tretry':g.fort=true;g.depth--;L.tunnelStep();break;
+  case'tlose':return done(()=>L.finish(g.insured||L.has('Amore')?Math.floor(g.bag/2):0,0,'Il tunnel si tiene il bottino.'));
+  case'hretry':g.fort=true;g.phase='before';break;
+  case'mix':return mix();
+  case'cup':L.cupPick(i);break;
+  case'cretry':g.fort=true;g.phase='guess';break;
+  case'duck':L.duck(i);break;
+  case'dnext':g.open=[];break;
+  case'throw':L.ringThrow();break;
+  case'rnext':g.phase='before';g.landing=null;break;
+  case'rfort':g.fort=true;g.shots++;g.phase='before';g.landing=null;break;
+  case'push':L.push(i);break;
+  case'ccash':return done(()=>L.finish(g.bag,g.money));
+  case'gretry':g.fort=true;g.phase='before';break;
+  case'gpay':{const f=s.soul[Math.floor(g.rand()*s.soul.length)];L.loseFrag(f,'La giostra si prende',true);if(s.over)return render();return done(()=>L.finish(0,0));}
+  case'orc':L.oraclePick(i);break;
+  case'oretry':g.fort=true;g.phase='before';break;
+  case'ocash':s.forecast=g.future;return done(()=>L.finish(15,0,'La profezia è tua.'));
+  case'card':L.card(i);break;
+  case'ppay':{const f=s.soul[Math.floor(g.rand()*s.soul.length)];L.loseFrag(f,'Il diavolo si prende',true);if(s.over)return render();return done(()=>L.finish(0,0));}
+  case'greed':if(s.coins>=L.RIDES[g.id].c){s.coins-=L.RIDES[g.id].c;g.greed=1.5;}break;
+  case'trick':g.trick=true;trick();break;}
+ render();}
+function trick(){const g=S().g;switch(g.id){case 0:case 4:case 9:g.zoneMul*=1.5;break;case 1:g.trickShift=true;break;case 2:{const w=[0,1,2,3,4,5].filter(i=>i!==g.answer&&!g.used.includes(i));g.used.push(w[0]);break;}case 3:g.trickPass=true;break;case 5:g.marked=true;break;case 6:{const a=g.pool.findIndex(x=>x==='★');const b=g.pool.lastIndexOf('★');g.peek=[...new Set([...g.peek,a,b])];break;}case 7:g.noWind=true;break;case 8:g.strong=true;break;case 10:g.trickHint=true;break;case 11:g.reveal=true;break;}
+ g.log='🎩 '+L.TRICK[g.id]+'.';}
+function done(f){tokenAnim++;const s=S();const p0=s.pts,c0=s.coins,n0=s.soul.length;f();const dp=s.pts-p0,dc=s.coins-c0;devilLine='';tempt=null;
+ if(!s.over)toast((dp>=0?'+':'')+dp+' ★',dc>0?'+'+dc+' 🪙':dp>0?'':'«Sarà per la prossima volta.»',dp>0);render();}
+function mix(){const g=S().g;g.phase='moving';g.k=0;render();const tok=++tokenAnim;const sp=g.marked?420:340;
+ const finishAll=()=>{while(g.k<g.steps.length){const [a,b]=g.steps[g.k++];[g.order[a],g.order[b]]=[g.order[b],g.order[a]];}g.phase='guess';g.marked=false;};
+ function step(){const G=S().g;if(G!==g)return;if(tok!==tokenAnim){finishAll();return render();}
+  if(g.k>=g.steps.length){g.phase='guess';g.marked=false;return render();}
+  const [a,b]=g.steps[g.k];const els=document.querySelectorAll('.cup');if(!els[a]||!els[b]){finishAll();return render();}
+  const dx=els[b].getBoundingClientRect().left-els[a].getBoundingClientRect().left;
+  els[a].style.transform=`translateX(${dx}px)`;els[b].style.transform=`translateX(${-dx}px)`;
+  setTimeout(()=>{if(S().g!==g)return;g.k++;[g.order[a],g.order[b]]=[g.order[b],g.order[a]];if(g.marked&&g.k>=3)g.marked=false;
+   if(tok!==tokenAnim){finishAll();return render();}$('game').innerHTML=gameHtml();bindRide();setTimeout(step,90);},sp);}
+ setTimeout(step,500);}
+/* ---------- fine ---------- */
+function showEnd(){const s=S();const c=L.CH[s.who];const k=s.over;const n=s.soul.length;
+ let title,text;if(k==='damned'||!n){title='La ringrazio per aver giocato.';text=L.DAMNED;}
+ else if(k==='win'){title='Il desiderio si avvera';text=n===5?c.end.whole:s.soul.includes(c.x)?c.end.kept:c.end.lost;}
+ else{title=s.t>=L.CLOSE?'Il luna park chiude':'Torni a casa';text=c.end.fail;}
+ const tt=!n?'Anima venduta':k==='win'?['','Per un soffio','Vittoria sofferta','Ottima notte','Ottima notte','Il diavolo ti stima'][n]:s.pts>=200?'Habitué della notte':'Cliente occasionale';
+ $('endbox').innerHTML=`<img src="${k==='damned'||!n?'art/owner_2.webp':chimg(s.who)}" style="width:100%;border-radius:14px;max-height:300px;object-fit:cover;object-position:${k==='damned'||!n?'center':'top'}"><h2 style="margin-top:12px">${title}</h2><p class="serif" style="font-size:17px;color:#f1d9b0">${text}</p>
+ <div class="end-score">${s.score}</div><p style="margin-top:0;font-style:italic">${tt}</p>
+ <p style="font-size:13px">${n?`${s.pts} punti + ${n}×${L.SC.FR} frammenti + ${s.coins} gettoni${k==='win'?' + '+L.SC.WISH+' desiderio':''}`:'Anima perduta: zero.'}<br><span style="display:block;margin:6px 0">${s.all.map(x=>fimg(x,!s.soul.includes(x))).join('')}</span>${c.n}${s.daily?' · notte di oggi':''}</p>
+ <p class="serif" style="font-style:italic;color:#e8c9a0">«${n?'Spero di rivederla presto.':'La ringrazio per aver giocato.'}»</p>
+ <button class="gold" id="bAgain">Un'altra notte</button>`;
+ $('ovEnd').classList.remove('hide');$('bAgain').onclick=()=>{$('ovEnd').classList.add('hide');$('ovCover').classList.remove('hide');document.body.style.filter='';};}
+/* ---------- avvio ---------- */
+$('bDaily').onclick=startDaily;
+$('bFree').onclick=()=>{const c=$('chars');c.style.display=c.style.display==='none'?'grid':'none';};
+$('chars').innerHTML=L.CH.map((c,i)=>`<button data-c="${i}"><img src="${chimg(i)}" alt=""><span>${c.n.replace(/^(La|Il|Lo) /,'')}<small>${c.w} · ${c.x}</small></span></button>`).join('');
+$('chars').querySelectorAll('button').forEach(b=>b.onclick=()=>startFree(+b.dataset.c));
+$('bRulesOk').onclick=()=>{$('ovRules').classList.add('hide');render();};
+window._L=L;window._render=render;window._act=act;
+</script>
+<script id="sh-skip">(function(){if(!/[?&]play\b/.test(location.search))return;const k='sh_rules_le-giostre-delle-anime';let seen=null;try{seen=localStorage.getItem(k);localStorage.setItem(k,'1');}catch(e){}
+const c=id=>{const e=document.getElementById(id);if(e)e.click();};setTimeout(()=>{c('bDaily');if(seen)c('bRulesOk');},0);})();</script>
+</body>
+</html>
