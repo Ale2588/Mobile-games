@@ -43,3 +43,24 @@ body[data-page="play"] { overflow: hidden; }
 .foot a { color: var(--text-3); }
 .row-card .btn { min-height: 40px; padding: 0 var(--sp-4); font-size: var(--fs-sm); }
 .sheet { max-height: 90dvh; overflow-y: auto; }
+
+/* Home: la notte di oggi e i tre momenti */
+.tonight { position: relative; margin-top: var(--sp-4); border-radius: var(--r-xl); overflow: hidden; background: var(--card); box-shadow: var(--shadow-card); isolation: isolate; }
+.tonight__art { display: block; width: 100%; aspect-ratio: 4 / 5; max-height: 52vh; object-fit: cover; object-position: center 30%; }
+.tonight::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(7,8,11,0) 30%, rgba(12,15,20,.92) 68%, var(--card)); }
+.tonight__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: var(--sp-5); display: grid; gap: var(--sp-2); }
+.tonight__title { margin: 0; font: 500 var(--fs-2xl)/1.05 var(--font-display); }
+.tonight__hook { margin: 0 0 var(--sp-2); color: var(--text-2); font-size: var(--fs-sm); }
+.shelf-sec { margin-top: var(--sp-8); gap: var(--sp-3); }
+.shelf-sec .section__head { flex-direction: column; align-items: flex-start; gap: 2px; }
+.shelf { display: flex; gap: var(--sp-3); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter) var(--sp-1); scrollbar-width: none; }
+.shelf::-webkit-scrollbar { display: none; }
+.mini-card { flex: none; width: 136px; scroll-snap-align: start; display: grid; gap: 6px; align-content: start; text-decoration: none; color: var(--text); }
+.mini-card__art { position: relative; display: block; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-card); }
+.mini-card__art img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.mini-card__top { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; }
+.mini-card__top .badge { font-size: 11px; }
+.mini-card__title { font: 500 16px/1.15 var(--font-display); }
+.mini-card__meta { font-size: var(--fs-xs); color: var(--text-3); display: flex; gap: 6px; }
+.mini-card__meta b { color: var(--lamp-300); font-weight: 600; }
+.mini-card:active { transform: scale(.98); }

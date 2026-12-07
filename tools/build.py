@@ -94,7 +94,7 @@ def page(L, path, title, body, *, key, slug=None, tab=None, desc=None, game=None
 """
     if bare:
         return head + body + feedback_sheet(L) + script(L, R) + "</body>\n</html>\n"
-    top = f"""<header class="topbar{' topbar--over' if key == 'home' else ''}">
+    top = f"""<header class="topbar">
   <a class="logo" href="{R}{url(L, 'home')}"><img class="logo__mark" src="{R}assets/brand/mark-96.webp" alt="">Small Hours</a>
   <div class="lang" role="group" aria-label="Language">
     <a role="button" aria-pressed="{str(L == 'it').lower()}" href="{R}{url('it', key, slug)}" data-setlang="it">IT</a>
@@ -140,8 +140,8 @@ def script(L, R):
         "launch": CFG["launch"],
         "email": CFG.get("feedbackEmail", ""),
         "games": [{"slug": g["slug"], "title": g["title"][L], "minutes": g["minutes"], "chapters": g.get("chapters", 0),
-                   "play": url(L, "play", g["slug"]), "page": url(L, "game", g["slug"])} for g in games],
-        "t": {k: LANGS[L][k] for k in ("home.today", "fb.copied", "progress.resetConfirm", "game.chapter", "days", "daily.body", "daily.eyebrow", "game.stars")},
+                   "play": url(L, "play", g["slug"]), "page": url(L, "game", g["slug"]), "hook": g["hook"][L]} for g in games],
+        "t": {k: LANGS[L][k] for k in ("home.today", "home.night", "fb.copied", "progress.resetConfirm", "game.chapter", "days", "daily.body", "daily.eyebrow", "game.stars")},
     }
     return f'<script>window.SH={json.dumps(data, ensure_ascii=False)};</script>\n<script src="{R}assets/js/site.js"></script>\n'
 
@@ -175,27 +175,46 @@ def game_card(L, g, R):
 </a>"""
 
 
+def mini_card(L, g, R):
+    b = badge("new", t(L, "badge.new")) if g.get("new") else ""
+    if L not in g.get("lang", ["it", "en"]):
+        b += badge("soon", t(L, "badge.itonly"))
+    return f"""<a class="mini-card" data-game="{g['slug']}" href="{R}{url(L, 'game', g['slug'])}">
+  <span class="mini-card__art"><img src="{R}games/{g['slug']}/cover.webp" alt="" loading="lazy"><span class="mini-card__top">{b}</span></span>
+  <span class="mini-card__title">{e(g['title'][L])}</span>
+  <span class="mini-card__meta">{g['minutes'][0]}–{g['minutes'][1]} {t(L, 'game.min')}<b data-mine-stars="{g['slug']}"></b></span>
+</a>"""
+
+
 def build_lang(L):
     out = []
     # HOME
     path = url(L, "home")
     R = "../" * depth_of(path)
     feat = games[0]
-    body = f"""<section class="hero hero--art">
-  <span class="t-caps" data-today></span>
-  <h1 class="t-title">{t(L, 'home.title1')}<br><span class="t-italic" style="color:var(--lamp-300)">{t(L, 'home.title2')}</span></h1>
-  <a class="btn btn--primary btn--lg btn--block" data-featured href="{R}{url(L, 'play', feat['slug'])}">{t(L, 'home.cta')}</a>
-  <span class="t-small" style="text-align:center" data-featured-text>{t(L, 'home.today', game=e(feat['title'][L]), min=feat['minutes'][1])}</span>
+    body = f"""<section class="tonight" data-game="{feat['slug']}">
+  <img class="tonight__art" data-featured-img src="{R}games/{feat['slug']}/cover.webp" alt="">
+  <div class="tonight__body">
+    <span class="t-caps" style="color:var(--lamp-300)" data-today-label>{t(L, 'home.title1')}</span>
+    <h1 class="tonight__title" data-featured-title>{e(feat['title'][L])}</h1>
+    <p class="tonight__hook" data-featured-hook>{e(feat['hook'][L])}</p>
+    <a class="btn btn--primary btn--lg btn--block" data-featured href="{R}{url(L, 'play', feat['slug'])}">{t(L, 'home.cta')}</a>
+  </div>
 </section>
-{trial_card(L)}
 <section class="section" data-continue hidden>
   <div class="section__head"><h2 class="t-h2">{t(L, 'home.continue')}</h2></div>
   <div class="stack" data-continue-list></div>
 </section>
-<section class="section">
-  <div class="section__head"><h2 class="t-h2">{t(L, 'home.games')}</h2><span class="t-small">{len(games)}</span></div>
-  {''.join(game_card(L, g, R) for g in games)}
+"""
+    for gk in ("sera", "mezzanotte", "ore"):
+        gg = [g for g in games if g.get("group") == gk]
+        if not gg:
+            continue
+        body += f"""<section class="section shelf-sec">
+  <div class="section__head"><h2 class="t-h2">{t(L, 'grp.' + gk)}</h2><span class="t-small">{t(L, 'grp.' + gk + '.s')}</span></div>
+  <div class="shelf">{''.join(mini_card(L, g, R) for g in gg)}</div>
 </section>"""
+    body += trial_card(L)
     if soon:
         body += f"""<section class="section"><div class="section__head"><h2 class="t-h2">{t(L, 'home.soon')}</h2></div>
   {''.join(f'<div class="game-card game-card--soon soon-card"><span class="badge badge--soon">{t(L, "badge.soon")}</span><p class="t-h2">{e(s["title"][L])}</p></div>' for s in soon)}

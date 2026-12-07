@@ -17,7 +17,7 @@
  "nav.progress": "Progress",
  "home.title1": "The night is long.",
  "home.title2": "Pick a light.",
- "home.cta": "Play today's challenge",
+ "home.cta": "Play tonight's game",
  "home.today": "Today: {game} · {min} minutes · free",
  "home.new": "New here? Every game is free to play, start to finish.",
  "home.continue": "Continue",
@@ -89,5 +89,12 @@
   "T",
   "F",
   "S"
- ]
+ ],
+ "home.night": "Night #{n}",
+ "grp.sera": "Early evening",
+ "grp.sera.s": "Short games you get at once",
+ "grp.mezzanotte": "Midnight",
+ "grp.mezzanotte.s": "Longer, more to keep in mind",
+ "grp.ore": "Small hours",
+ "grp.ore.s": "The deepest ones. You'll often lose"
 }

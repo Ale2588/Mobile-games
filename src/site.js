@@ -48,6 +48,11 @@
   $$('[data-today]').forEach((el) => (el.textContent = today));
   if (featured) {
     const a = $('[data-featured]'); if (a) a.href = SH.root + featured.play;
+    const im = $('[data-featured-img]'); if (im) im.src = SH.root + 'games/' + featured.slug + '/cover.webp';
+    const ft = $('[data-featured-title]'); if (ft) ft.textContent = featured.title;
+    const fh = $('[data-featured-hook]'); if (fh) fh.textContent = featured.hook;
+    const fl = $('[data-today-label]'); if (fl) fl.textContent = fmt(SH.t['home.night'], { n: dayN }) + ' · ' + today;
+    const tn = $('.tonight'); if (tn) tn.dataset.game = featured.slug;
     const tx = $('[data-featured-text]'); if (tx) tx.textContent = fmt(SH.t['home.today'], { game: featured.title, min: featured.minutes[1] });
   }
   const dn = $('[data-daily-n]'); if (dn) dn.textContent = fmt(SH.t['daily.eyebrow'], { n: dayN }) + ' · ' + today;

@@ -43,6 +43,7 @@
  "lang": [
   "it"
  ],
- "new": true,
- "order": 5
+ "new": false,
+ "order": 2,
+ "group": "sera"
 }
