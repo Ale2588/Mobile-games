@@ -96,5 +96,8 @@
  "grp.mezzanotte": "Midnight",
  "grp.mezzanotte.s": "Longer, more to keep in mind",
  "grp.ore": "Small hours",
- "grp.ore.s": "The deepest ones. You'll often lose"
+ "grp.ore.s": "The deepest ones. You'll often lose",
+ "home.ticket": "Night #{n}",
+ "home.ends": "One game a day, the same for everyone. New night in {t}.",
+ "home.onehand": "one hand"
 }

@@ -51,8 +51,11 @@
     const im = $('[data-featured-img]'); if (im) im.src = SH.root + 'games/' + featured.slug + '/cover.webp';
     const ft = $('[data-featured-title]'); if (ft) ft.textContent = featured.title;
     const fh = $('[data-featured-hook]'); if (fh) fh.textContent = featured.hook;
-    const fl = $('[data-today-label]'); if (fl) fl.textContent = fmt(SH.t['home.night'], { n: dayN }) + ' · ' + today;
-    const tn = $('.tonight'); if (tn) tn.dataset.game = featured.slug;
+    const fm = $('[data-featured-meta]'); if (fm) fm.textContent = featured.minutesTxt + ' ' + SH.t['game.min'] + ' · ' + SH.t['home.onehand'];
+    const tk = $('[data-ticket-n]'); if (tk) tk.textContent = fmt(SH.t['home.ticket'], { n: dayN });
+    const en = $('[data-ends]');
+    if (en) { const tk2 = () => { const d = new Date(); const m = new Date(d); m.setHours(24, 0, 0, 0); const s = Math.max(0, (m - d) / 1000); en.textContent = fmt(SH.t['home.ends'], { t: `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min` }); }; tk2(); setInterval(tk2, 30000); }
+
     const tx = $('[data-featured-text]'); if (tx) tx.textContent = fmt(SH.t['home.today'], { game: featured.title, min: featured.minutes[1] });
   }
   const dn = $('[data-daily-n]'); if (dn) dn.textContent = fmt(SH.t['daily.eyebrow'], { n: dayN }) + ' · ' + today;

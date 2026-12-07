@@ -7,7 +7,7 @@ body { min-height: 100dvh; }
 /* barra in alto: sopra l'illustrazione nella Home */
 .topbar { max-width: var(--col-max); margin: 0 auto; }
 .topbar--over { position: absolute; top: 0; left: 0; right: 0; z-index: 5; background: none; }
-.lang a { display: inline-grid; place-items: center; min-width: 40px; height: 30px; border-radius: var(--r-pill); text-decoration: none; color: var(--text-3); font: 600 var(--fs-xs)/1 var(--font-ui); letter-spacing: .08em; }
+.lang a { display: inline-grid; place-items: center; min-width: 44px; height: 44px; border-radius: var(--r-pill); text-decoration: none; color: var(--text-3); font: 600 var(--fs-xs)/1 var(--font-ui); letter-spacing: .08em; }
 .lang a[aria-pressed="true"] { background: var(--ink-600); color: var(--text); }
 
 /* prova gratuita */
@@ -44,23 +44,36 @@ body[data-page="play"] { overflow: hidden; }
 .row-card .btn { min-height: 40px; padding: 0 var(--sp-4); font-size: var(--fs-sm); }
 .sheet { max-height: 90dvh; overflow-y: auto; }
 
-/* Home: la notte di oggi e i tre momenti */
-.tonight { position: relative; margin-top: var(--sp-4); border-radius: var(--r-xl); overflow: hidden; background: var(--card); box-shadow: var(--shadow-card); isolation: isolate; }
-.tonight__art { display: block; width: 100%; aspect-ratio: 4 / 5; max-height: 52vh; object-fit: cover; object-position: center 30%; }
-.tonight::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(7,8,11,0) 30%, rgba(12,15,20,.92) 68%, var(--card)); }
-.tonight__body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: var(--sp-5); display: grid; gap: var(--sp-2); }
-.tonight__title { margin: 0; font: 500 var(--fs-2xl)/1.05 var(--font-display); }
-.tonight__hook { margin: 0 0 var(--sp-2); color: var(--text-2); font-size: var(--fs-sm); }
+/* Home: la notte di oggi (biglietto) e i tre momenti (ripiani) */
+.tonight { margin-top: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-xl); background: var(--card); box-shadow: var(--shadow-card); display: grid; gap: var(--sp-4); }
+.tonight__row { display: flex; gap: var(--sp-4); align-items: flex-start; }
+.tonight__art { flex: none; width: 42%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--r-md); box-shadow: 0 14px 28px -12px rgba(0,0,0,.9); }
+.ticket { flex: 1; min-width: 0; position: relative; display: grid; gap: 4px; align-content: start; padding: var(--sp-3) var(--sp-3) var(--sp-4) calc(var(--sp-3) + 6px); background: #efe2c2; color: #2a1c12; border-radius: 6px; transform: rotate(1.5deg); box-shadow: 0 10px 20px -8px rgba(0,0,0,.8); }
+.ticket::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; border-left: 2px dotted rgba(42,28,18,.35); }
+.ticket__n { font: 700 12px/1.2 var(--font-ui); letter-spacing: .1em; color: #8a2a22; }
+.ticket__date { font: 500 13px/1.2 var(--font-ui); color: #5a4636; }
+.ticket__title { margin: 6px 0 0; font: 600 23px/1.05 var(--font-display); color: #2a1c12; }
+.ticket__hook { margin: 2px 0 0; font: italic 400 14px/1.35 var(--font-display); color: #4a3826; }
+.ticket__meta { margin-top: 4px; font: 600 12px/1.2 var(--font-ui); color: #5a4636; }
+.tonight .tonight__cta { background: var(--lamp-400); color: var(--accent-ink); }
+.tonight__ends { margin: 0; text-align: center; font-size: var(--fs-sm); color: var(--text-2); }
 .shelf-sec { margin-top: var(--sp-8); gap: var(--sp-3); }
 .shelf-sec .section__head { flex-direction: column; align-items: flex-start; gap: 2px; }
-.shelf { display: flex; gap: var(--sp-3); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter) var(--sp-1); scrollbar-width: none; }
-.shelf::-webkit-scrollbar { display: none; }
-.mini-card { flex: none; width: 136px; scroll-snap-align: start; display: grid; gap: 6px; align-content: start; text-decoration: none; color: var(--text); }
-.mini-card__art { position: relative; display: block; border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-card); }
+.shelf { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); padding-bottom: var(--sp-3); }
+.shelf::after { content: ""; position: absolute; left: -8px; right: -8px; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(243,199,106,.55) 20%, rgba(243,199,106,.55) 80%, transparent); }
+.mini-card { min-width: 0; display: grid; gap: 6px; align-content: start; text-decoration: none; color: var(--text); }
+.mini-card__art { position: relative; display: block; border-radius: var(--r-md); overflow: hidden; box-shadow: 0 12px 22px -12px rgba(0,0,0,.9); }
 .mini-card__art img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-.mini-card__top { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; }
-.mini-card__top .badge { font-size: 11px; }
-.mini-card__title { font: 500 16px/1.15 var(--font-display); }
-.mini-card__meta { font-size: var(--fs-xs); color: var(--text-3); display: flex; gap: 6px; }
-.mini-card__meta b { color: var(--lamp-300); font-weight: 600; }
+.mini-card__dur { position: absolute; right: 6px; top: 6px; min-width: 40px; height: 26px; padding: 0 7px; display: grid; place-items: center; border-radius: var(--r-pill); background: rgba(7,8,11,.78); color: var(--lamp-300); font: 600 12px/1 var(--font-ui); }
+.mini-card__top { position: absolute; left: 6px; bottom: 6px; display: flex; gap: 4px; }
+.mini-card__top .badge { font-size: 12px; color: var(--accent-ink); background: var(--lamp-400); }
+.mini-card__title { font: 500 15px/1.2 var(--font-display); }
+.mini-card__meta { font-size: var(--fs-xs); color: var(--lamp-300); font-weight: 600; }
+.mini-card__meta:empty { display: none; }
 .mini-card:active { transform: scale(.98); }
+/* aree di tocco */
+.lang a { min-width: 44px; height: 44px; }
+.logo { min-height: 44px; }
+.foot a, .foot .linklike { display: inline-flex; align-items: center; min-height: 44px; }
+.tabbar a { font-size: 12px; }
+.foot { align-items: center; }

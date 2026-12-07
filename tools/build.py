@@ -140,8 +140,8 @@ def script(L, R):
         "launch": CFG["launch"],
         "email": CFG.get("feedbackEmail", ""),
         "games": [{"slug": g["slug"], "title": g["title"][L], "minutes": g["minutes"], "chapters": g.get("chapters", 0),
-                   "play": url(L, "play", g["slug"]), "page": url(L, "game", g["slug"]), "hook": g["hook"][L]} for g in games],
-        "t": {k: LANGS[L][k] for k in ("home.today", "home.night", "fb.copied", "progress.resetConfirm", "game.chapter", "days", "daily.body", "daily.eyebrow", "game.stars")},
+                   "play": url(L, "play", g["slug"]), "page": url(L, "game", g["slug"]), "hook": g["hook"][L], "minutesTxt": f"{g['minutes'][0]}–{g['minutes'][1]}"} for g in games],
+        "t": {k: LANGS[L][k] for k in ("home.today", "home.night", "home.ticket", "home.ends", "home.onehand", "game.min", "fb.copied", "progress.resetConfirm", "game.chapter", "days", "daily.body", "daily.eyebrow", "game.stars")},
     }
     return f'<script>window.SH={json.dumps(data, ensure_ascii=False)};</script>\n<script src="{R}assets/js/site.js"></script>\n'
 
@@ -180,9 +180,9 @@ def mini_card(L, g, R):
     if L not in g.get("lang", ["it", "en"]):
         b += badge("soon", t(L, "badge.itonly"))
     return f"""<a class="mini-card" data-game="{g['slug']}" href="{R}{url(L, 'game', g['slug'])}">
-  <span class="mini-card__art"><img src="{R}games/{g['slug']}/cover.webp" alt="" loading="lazy"><span class="mini-card__top">{b}</span></span>
+  <span class="mini-card__art"><img src="{R}games/{g['slug']}/cover.webp" alt="" loading="lazy"><span class="mini-card__dur" aria-label="{g['minutes'][0]}–{g['minutes'][1]} {t(L, 'game.min')}">{g['minutes'][0]}–{g['minutes'][1]}′</span><span class="mini-card__top">{b}</span></span>
   <span class="mini-card__title">{e(g['title'][L])}</span>
-  <span class="mini-card__meta">{g['minutes'][0]}–{g['minutes'][1]} {t(L, 'game.min')}<b data-mine-stars="{g['slug']}"></b></span>
+  <span class="mini-card__meta" data-mine-stars="{g['slug']}"></span>
 </a>"""
 
 
@@ -192,14 +192,19 @@ def build_lang(L):
     path = url(L, "home")
     R = "../" * depth_of(path)
     feat = games[0]
-    body = f"""<section class="tonight" data-game="{feat['slug']}">
-  <img class="tonight__art" data-featured-img src="{R}games/{feat['slug']}/cover.webp" alt="">
-  <div class="tonight__body">
-    <span class="t-caps" style="color:var(--lamp-300)" data-today-label>{t(L, 'home.title1')}</span>
-    <h1 class="tonight__title" data-featured-title>{e(feat['title'][L])}</h1>
-    <p class="tonight__hook" data-featured-hook>{e(feat['hook'][L])}</p>
-    <a class="btn btn--primary btn--lg btn--block" data-featured href="{R}{url(L, 'play', feat['slug'])}">{t(L, 'home.cta')}</a>
+    body = f"""<section class="tonight" aria-labelledby="tonightTitle">
+  <div class="tonight__row">
+    <img class="tonight__art" data-featured-img src="{R}games/{feat['slug']}/cover.webp" alt="">
+    <div class="ticket">
+      <span class="ticket__n" data-ticket-n>{t(L, 'home.ticket', n='')}</span>
+      <span class="ticket__date" data-today></span>
+      <h1 class="ticket__title" id="tonightTitle" data-featured-title>{e(feat['title'][L])}</h1>
+      <p class="ticket__hook" data-featured-hook>{e(feat['hook'][L])}</p>
+      <span class="ticket__meta" data-featured-meta>{feat['minutes'][0]}–{feat['minutes'][1]} {t(L, 'game.min')} · {t(L, 'home.onehand')}</span>
+    </div>
   </div>
+  <a class="btn btn--primary btn--lg btn--block tonight__cta" data-featured href="{R}{url(L, 'play', feat['slug'])}">{t(L, 'home.cta')}</a>
+  <p class="tonight__ends" data-ends></p>
 </section>
 <section class="section" data-continue hidden>
   <div class="section__head"><h2 class="t-h2">{t(L, 'home.continue')}</h2></div>

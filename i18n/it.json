@@ -96,5 +96,8 @@
  "grp.mezzanotte": "Mezzanotte",
  "grp.mezzanotte.s": "Più lunghe, più cose da tenere a mente",
  "grp.ore": "Ore piccole",
- "grp.ore.s": "Le più profonde. Si perde spesso"
+ "grp.ore.s": "Le più profonde. Si perde spesso",
+ "home.ticket": "Notte n° {n}",
+ "home.ends": "Un gioco al giorno, uguale per tutti. Nuova notte tra {t}.",
+ "home.onehand": "una mano"
 }
