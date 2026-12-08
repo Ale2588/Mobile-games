@@ -63,7 +63,7 @@ button.ready{border-color:var(--lamp);color:var(--lamp3);box-shadow:0 0 12px rgb
 </div>
 
 <div class="ov" id="ovCover"><div class="box">
-  <div class="cover" id="coverImg"><h1>Pedalata notturna</h1><p style="margin:0;color:#d8d2c4">Da Bosco Marengo a Fresonara, di notte, con la dinamo.</p></div>
+  <div class="cover" id="coverImg"><h1>Pedalata notturna</h1><p style="margin:0;color:#d8d2c4">Nella campagna alessandrina, di notte, con la dinamo.</p></div>
   <p id="nightTxt" style="margin:12px 0 0"></p>
   <button class="main" id="bCover">Sfida di oggi</button>
   <button class="sec" id="bRandom">Una notte a caso</button>
@@ -88,7 +88,7 @@ button.ready{border-color:var(--lamp);color:var(--lamp3);box-shadow:0 0 12px rgb
 </div></div>
 
 <div class="ov hide" id="ovFork"><div class="box">
-  <h2>Cascina Quarti</h2>
+  <h2>Cascina Vecchia</h2>
   <p>La strada si divide. Da che parte?</p>
   <div class="choice">
     <button id="bLong"><b>Il giro largo</b>In piano, intorno alla cascina: passi accanto al cimitero e al campo da calcio.</button>
@@ -119,16 +119,16 @@ button.ready{border-color:var(--lamp);color:var(--lamp3);box-shadow:0 0 12px rgb
 <script>
 const ART={campo:'art/campo.webp',paese:'art/paese.webp',campagna:'art/campagna.webp',crocevia:'art/crocevia.webp',cascina:'art/cascina.webp',mais:'art/mais.webp',quarti:'art/bivio.webp',cimitero:'art/cimitero.webp',salita:'art/salita.webp',centro:'art/monumento.webp'};
 const ZONES={
-  paese:{n:'Bosco Marengo',s:'Partenza',lit:true},
+  paese:{n:'Il paese',s:'Partenza',lit:true},
   campagna:{n:'La campagna',s:'3 km di buio',fog:true},
   crocevia:{n:'Il crocevia',s:'L\'edicola',lit:true},
   cascina:{n:'La cascina e la vigna',s:'Attenti ai cani'},
   mais:{n:'Il mais lungo il fosso',s:'Campi',fog:true},
-  quarti:{n:'Cascina Quarti',s:'Il bivio'},
+  quarti:{n:'Cascina Vecchia',s:'Il bivio'},
   cimitero:{n:'Il cimitero',s:'Il giro largo',fog:true},
   campo:{n:'Il campo da calcio',s:'Il giro largo'},
   salita:{n:'La salita della chiesa',s:'Scorciatoia',up:true},
-  centro:{n:'Fresonara',s:'Via Marconi',lit:true},
+  centro:{n:'Il borgo',s:'Via Marconi',lit:true},
 };
 const ROAD={paese:'ciottolo',campagna:'asfalto',crocevia:'asfalto',cascina:'sterrato',mais:'sterrato',quarti:'asfalto',cimitero:'asfalto',campo:'sterrato',salita:'ciottolo',centro:'ciottolo'};
 const SIDE={paese:['fosso','fosso'],campagna:['fosso','fosso'],crocevia:['fosso','fosso'],cascina:['vigna','vigna'],mais:['mais','fosso'],quarti:['fosso','vigna'],cimitero:['cimitero','fosso'],campo:['fosso','fosso'],salita:['fosso','fosso'],centro:['fosso','fosso']};
@@ -149,7 +149,7 @@ const NIGHTS={
   fame:{n:'La masca ha fame',d:'Stanotte il pane ferma anche lei.'}};
 const MISSIONS={
   forno:{n:'Passa dal forno',d:'Raccogli la pagnotta in paese, prima di uscire.',ok:()=>S.got.forno},
-  largo:{n:'Saluta alla Cascina Quarti',d:'Fai il giro largo, davanti alla cascina.',ok:()=>S.branch==='long'},
+  largo:{n:'Saluta alla Cascina Vecchia',d:'Fai il giro largo, davanti alla cascina.',ok:()=>S.branch==='long'},
   nocadute:{n:'Senza cadere',d:'Arriva al monumento senza mai cadere.',ok:()=>S.falls===0},
   sale:{n:'Tieni il sale',d:'Arriva con almeno un sacchetto di sale.',ok:()=>S.items.sale>0},
   guado:{n:'Il guado',d:'Prendi la scorciatoia del guado nel fosso.',ok:()=>S.took.guado}};
