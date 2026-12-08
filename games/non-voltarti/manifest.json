@@ -14,19 +14,19 @@
  },
  "howto": {
   "it": [
-   "Una casella in silenzio, due correndo: ma correre fa rumore.",
-   "Punta la torcia: chi illumini si fa coraggio, l'Uomo Alto si ferma.",
-   "Arriva al cancello con più amici possibile."
+   "Tocca una casella vicina per camminare; due più in là per correre, ma fa rumore.",
+   "Con la torcia accesa nessuno ti tocca, ma la batteria finisce.",
+   "Arriva all'uscita con almeno un amico a tre passi da te."
   ],
   "en": [
-   "One square in silence, two running: but running makes noise.",
-   "Point the torch: whoever you light finds courage, the Tall Man stops.",
-   "Reach the gate with as many friends as you can."
+   "Tap a nearby square to walk; two away to run, but it makes noise.",
+   "With the torch on nobody can touch you, but the battery runs out.",
+   "Reach the exit with at least one friend within three steps."
   ]
  },
  "campaign": {
-  "it": "Ogni notte un bosco diverso, con amici, sentieri e pericoli nuovi. La notte di oggi è uguale per tutti.",
-  "en": "A different wood every night, with new friends, paths and dangers. Tonight is the same for everyone."
+  "it": "Dieci capitoli per tornare a casa dal fosso. In più, la notte di oggi, uguale per tutti, e notti a caso generate da sole.",
+  "en": "Ten chapters to get home from the ditch. Plus tonight's night, the same for everyone, and random nights that build themselves."
  },
  "minutes": [
   8,
