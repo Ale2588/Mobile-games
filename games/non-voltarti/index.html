@@ -642,16 +642,35 @@ function enemyStep(z, m) {
     return opts[0] || null;
   }
   if (m.k === 1) {
-    if (z.noise && dist(m.p, z.noise.p) <= 8) {
-      let candidates = free(z.noise.p) ? [z.noise.p] : nb(z.noise.p);
-      let rr = candidates
+    // Le Bestie: vanno verso l'ultimo rumore sentito finché non ci arrivano, inseguono chi è vicino,
+    // altrimenti si aggirano (un passo ogni due turni) verso un punto a 2-4 passi.
+    if (z.noise && dist(m.p, z.noise.p) <= 8) m.tgt = [...z.noise.p];
+    if (target && dist(m.p, target) <= 3) return routes[0].r[0];
+    if (m.tgt) {
+      let rr = (free(m.tgt) ? [m.tgt] : nb(m.tgt))
         .filter((p) => !safe(z, p))
         .map((p) => bfs(m.p, p, neighbors))
         .filter((r) => r !== null)
         .sort((a, b) => a.length - b.length);
-      if (rr.length) return rr[0][0] || null;
+      if (rr.length && rr[0].length) return rr[0][0];
+      m.tgt = null;
     }
-    if (!target || dist(m.p, target) > 3) return null;
+    if (z.t % 2 === 0) return null;
+    if (!m.wp || eq(m.p, m.wp)) {
+      let ring = [],
+        q = [[m.p, 0]],
+        v = new Set([K(m.p)]);
+      for (let i = 0; i < q.length; i++) {
+        let [p, d] = q[i];
+        if (d >= 2 && dist(p, z.p) > 2) ring.push(p);
+        if (d < 4) for (let n of neighbors(p)) if (!v.has(K(n))) v.add(K(n)), q.push([n, d + 1]);
+      }
+      m.wp = ring.length ? ring[(z.t * 7 + m.p[0] * 13 + m.p[1] * 31) % ring.length] : null;
+    }
+    let w = m.wp && bfs(m.p, m.wp, neighbors);
+    if (w && w.length) return w[0];
+    m.wp = null;
+    return null;
   }
   return routes[0]?.r[0] || null;
 }
