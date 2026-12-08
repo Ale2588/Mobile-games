@@ -287,34 +287,34 @@
   // ---------- la stagione: dall'equinozio al solstizio ----------
   const DAILY = { vtypes: ['ombra', 'ombra', 'conte', 'sposa'], turns: 20, pax: 0.6, big: 0.4, vampEvery: 3, maxV: 5, canal: null, items: 2, itemEvery: 5, ups: ['birra', 'lanterna', 'borraccia'], cards: Object.keys(CARDS), hand: ['falo', 'campana'] };
   const LEVELS = [
-    { date: '21 marzo', name: 'Equinozio', seed: 3105, cond: 'quieta', turns: 16, pax: 0.55, big: 0.3, vampEvery: 2, maxV: 5, v0: 2, vampRefill: true, canal: false, items: 3, itemEvery: 6,
+    { date: '21 marzo', name: 'Equinozio', seed: 3913, cond: 'quieta', turns: 16, pax: 0.55, big: 0.3, vampEvery: 3, maxV: 4, v0: 1, vampRefill: true, canal: false, items: 3, itemEvery: 6,
       ups: ['birra'], cards: ['falo', 'campana', 'tanica'], hand: ['falo'], stars: [8, 16, 24],
       story: 'Notte e giorno durano uguale. In città si parla di gente che non torna a casa.', news: 'Sul terreno trovi dei <b>?</b>: passaci sopra per scoprire cosa nascondono.' },
-    { date: '18 aprile', name: 'Il canale', seed: 4180, cond: 'quieta', turns: 15, pax: 0.6, big: 0.35, vampEvery: 2, maxV: 4, v0: 2, vampRefill: true, canal: true, items: 3, itemEvery: 6,
+    { date: '18 aprile', name: 'Il canale', seed: 4988, cond: 'quieta', turns: 15, pax: 0.6, big: 0.35, vampEvery: 3, maxV: 4, v0: 2, vampRefill: true, canal: true, items: 3, itemEvery: 6,
       ups: ['birra', 'borraccia'], cards: ['falo', 'campana', 'tanica', 'croce'], hand: ['falo'], stars: [8, 16, 24],
       story: 'Le acque del canale sono salite. Restano pochi ponti, per tutti.', news: 'Il <b>canale</b> si attraversa solo sui ponti, anche per i vampiri.' },
-    { date: '24 maggio', name: 'La festa', seed: 5240, cond: 'quieta', turns: 14, pax: 0.75, big: 0.5, vampEvery: 2, maxV: 4, v0: 2, vampRefill: true, canal: null, items: 3, itemEvery: 5,
+    { date: '24 maggio', name: 'La festa', seed: 6553, cond: 'quieta', turns: 14, pax: 0.6, big: 0.35, vampEvery: 3, maxV: 3, v0: 2, vampRefill: true, canal: null, items: 3, itemEvery: 5,
       ups: ['birra', 'borraccia', 'lanterna'], cards: ['falo', 'campana', 'tanica', 'croce', 'corsa'], hand: ['campana'], stars: [10, 20, 30],
       story: 'È la notte della festa: tanta gente per strada, e tutti vogliono tornare in tram.', news: 'Nuova carta: la <b>Corsa</b>.' },
     { date: '21 giugno', name: 'La notte più corta', seed: 6213, cond: 'quieta', turns: 12, pax: 0.9, big: 0.6, vampEvery: 3, maxV: 5, v0: 2, vampRefill: true, canal: null, items: 3, itemEvery: 4,
       ups: ['birra', 'borraccia', 'lanterna'], cards: ['falo', 'campana', 'tanica', 'croce', 'corsa'], hand: ['campana'], stars: [6, 14, 24],
       story: 'Il solstizio d\'estate. L\'alba arriva presto, ma la città è piena.', news: 'Solo <b>12 turni</b>: è una corsa.' },
-    { date: '10 agosto', name: 'San Lorenzo', seed: 8102, cond: 'luna', turns: 13, pax: 0.8, big: 0.5, vampEvery: 2, maxV: 6, v0: 2, vampRefill: true, canal: null, items: 3, itemEvery: 5,
+    { date: '10 agosto', name: 'San Lorenzo', seed: 9415, cond: 'luna', turns: 13, pax: 0.8, big: 0.5, vampEvery: 3, maxV: 3, v0: 2, vampRefill: true, canal: null, items: 3, itemEvery: 5,
       ups: ['birra', 'borraccia', 'lanterna'], cards: Object.keys(CARDS), hand: ['croce'], stars: [9, 20, 32],
       story: 'Tutti col naso all\'insù a guardare le stelle cadenti. Anche la luna è piena.', news: '<b>Luna piena</b>: i vampiri fanno 2 passi per turno. Nuova carta: il <b>Lampione a gas</b>.' },
-    { date: '15 settembre', name: 'Lo sciopero', seed: 9153, cond: 'sciopero', turns: 15, pax: 0.65, big: 0.4, vampEvery: 3, maxV: 4, v0: 2, vampRefill: true, canal: null, items: 3, itemEvery: 5,
+    { date: '15 settembre', name: 'Lo sciopero', seed: 9153, cond: 'sciopero', turns: 15, pax: 0.55, big: 0.3, vampEvery: 3, maxV: 4, v0: 1, vampRefill: true, canal: null, items: 3, itemEvery: 5,
       ups: ['birra', 'borraccia', 'lanterna'], cards: Object.keys(CARDS), hand: ['falo', 'campana'], stars: [8, 16, 26],
       story: 'I tranvieri incrociano le braccia. Il Mercato resta senza fermata.', news: '<b>Sciopero</b>: la fermata del Mercato è chiusa.' },
-    { date: '23 settembre', name: 'Equinozio d\'autunno', seed: 9233, cond: 'quieta', turns: 16, pax: 0.6, big: 0.4, vampEvery: 2, maxV: 4, v0: 3, vampRefill: true, canal: null, items: 3, itemEvery: 5,
+    { date: '23 settembre', name: 'Equinozio d\'autunno', seed: 9233, cond: 'quieta', turns: 16, pax: 0.6, big: 0.4, vampEvery: 2, maxV: 5, v0: 3, vampRefill: true, canal: null, items: 3, itemEvery: 5,
       ups: ['birra', 'borraccia', 'lanterna'], cards: Object.keys(CARDS), hand: ['falo', 'campana'], stars: [9, 18, 28],
       vtypes: ['ombra', 'ombra', 'conte'], story: 'Da stanotte il buio vince sulla luce. I vampiri sono di più.', news: 'Arriva <b>il Conte</b>: ogni 3 turni diventa pipistrello e <b>vola sopra la luce</b> (freccia viola).' },
-    { date: '31 ottobre', name: 'La nebbia', seed: 10312, cond: 'nebbia', turns: 18, pax: 0.55, big: 0.4, vampEvery: 2, maxV: 4, v0: 2, vampRefill: true, canal: null, items: 3, itemEvery: 5,
+    { date: '31 ottobre', name: 'La nebbia', seed: 10312, cond: 'nebbia', turns: 18, pax: 0.55, big: 0.4, vampEvery: 2, maxV: 3, v0: 2, vampRefill: true, canal: null, items: 3, itemEvery: 5,
       ups: ['birra', 'borraccia', 'lanterna'], cards: Object.keys(CARDS), hand: ['falo', 'campana'], stars: [9, 20, 32],
       vtypes: ['ombra', 'ombra', 'conte'], story: 'La nebbia sale dal canale e copre tutto. Si vede solo vicino.', news: '<b>Nebbia</b>: vedi le frecce dei vampiri solo entro 2 passi da te.' },
-    { date: '23 novembre', name: 'Le notti lunghe', seed: 11232, cond: 'luna', turns: 20, pax: 0.5, big: 0.3, vampEvery: 3, maxV: 4, v0: 3, vampRefill: true, canal: true, items: 3, itemEvery: 5,
+    { date: '23 novembre', name: 'Le notti lunghe', seed: 12040, cond: 'luna', turns: 20, pax: 0.45, big: 0.3, vampEvery: 3, maxV: 3, v0: 2, vampRefill: true, canal: true, items: 3, itemEvery: 5,
       ups: ['birra', 'borraccia', 'lanterna'], cards: Object.keys(CARDS), hand: ['falo', 'campana'], stars: [8, 16, 26],
       vtypes: ['ombra', 'conte', 'sposa'], story: 'Le strade si svuotano presto. Chi è fuori, è fuori da solo.', news: 'Arriva <b>la Sposa</b>: ogni turno <b>spegne un lampione</b> accanto a sé (cerchio rosso con la ×).' },
-    { date: '21 dicembre', name: 'Il solstizio', seed: 12211, cond: 'nebbia', turns: 24, pax: 0.55, big: 0.4, vampEvery: 3, maxV: 4, v0: 3, vampRefill: true, canal: true, items: 4, itemEvery: 5,
+    { date: '21 dicembre', name: 'Il solstizio', seed: 12211, cond: 'nebbia', turns: 24, pax: 0.55, big: 0.4, vampEvery: 3, maxV: 4, v0: 2, vampRefill: true, canal: true, items: 4, itemEvery: 5,
       ups: ['birra', 'borraccia', 'lanterna'], cards: Object.keys(CARDS), hand: ['falo', 'campana'], stars: [10, 20, 32],
       vtypes: ['ombra', 'conte', 'sposa'], story: 'La notte più lunga dell\'anno. Se la città arriva all\'alba, la primavera tornerà.', news: '<b>24 turni</b>, nebbia, canale e tutti e tre i vampiri. Il gran finale.' },
   ];
@@ -326,6 +326,19 @@
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
   const pick = (st, arr) => arr[Math.floor(rand(st) * arr.length)];
+  // Caso legato a seme, turno e scopo, non alle mosse: la notte è la stessa per tutti.
+  function hr(st, tag, k) {
+    let h = (st.seed | 0) ^ Math.imul(st.turn + 1, 0x9E3779B1) ^ Math.imul(tag + 1, 0x85EBCA77) ^ Math.imul((k || 0) + 1, 0xC2B2AE3D);
+    h = Math.imul(h ^ (h >>> 16), 0x7FEB352D); h = Math.imul(h ^ (h >>> 15), 0x846CA68B); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  const H_PAX = 1, H_PSPOT = 2, H_VAMP = 3, H_VSPOT = 4, H_ITEM = 5, H_WANDER = 6;
+  // Punto preferito scelto dal caso fisso; se non va bene, il più vicino che va bene (spareggio per numero).
+  function nearestOk(pref, ok, pool) {
+    let best = -1, bd = 1e9;
+    for (const n of pool) if (ok(n)) { const d = manhattan(n, pref); if (d < bd || (d === bd && n < best)) { bd = d; best = n; } }
+    return best;
+  }
 
   const openStops = st => st.stops.filter(s => !(st.cond === 'sciopero' && s.d === 1)).map(s => s.node);
   const isStop = (st, n) => openStops(st).includes(n);
@@ -401,29 +414,33 @@
   }
 
   // ---------- comparse ----------
-  function spawnPassenger(st, d, size) {
+  function spawnPassenger(st, d, size, slot) {
     size = size || 1;
     const ok = n => !st.off[n] && !isStop(st, n) && !isLit(st, n) && n !== st.pos && !vampAt(st, n) &&
       !waiting(st).some(p => p.node === n) && !st.items.some(i => i.node === n) &&
       st.vamps.every(v => manhattan(v.node, n) >= 3);
-    let cand = [];
-    for (let n = 0; n < N; n++) if (districtOf(n) === d && ok(n)) cand.push(n);
-    if (!cand.length) for (let n = 0; n < N; n++) if (ok(n)) cand.push(n);
-    if (!cand.length) return;
-    const node = pick(st, cand);
+    const k = slot || 9;
+    const inD = []; for (let n = 0; n < N; n++) if (districtOf(n) === d) inD.push(n);
+    const pref = inD[Math.floor(hr(st, H_PSPOT, k) * inD.length)];
+    let node = nearestOk(pref, ok, inD);
+    if (node < 0) node = nearestOk(pref, ok, [...Array(N).keys()]);
+    if (node < 0) return;
     spawnAt(st, node, size);
     st.events.push({ type: 'spawnP', d: districtOf(node), size });
   }
-  function spawnVampire(st, d) {
+  function spawnVampire(st, d, slot) {
     const edge = n => colOf(n) === 0 || colOf(n) === COLS - 1 || rowOf(n) === 0 || rowOf(n) === ROWS - 1;
     const ok = n => !st.off[n] && edge(n) && !isLit(st, n) && !vampAt(st, n) && n !== st.pos &&
       !waiting(st).some(p => manhattan(p.node, n) < 3) && manhattan(n, st.pos) >= 2;
-    let cand = [];
-    for (let n = 0; n < N; n++) if (districtOf(n) === d && ok(n)) cand.push(n);
-    if (!cand.length) for (let n = 0; n < N; n++) if (ok(n)) cand.push(n);
-    if (!cand.length) return;
-    const type = pick(st, st.cfg.vtypes || ['ombra']);
-    addVampire(st, pick(st, cand), type);
+    const k = slot || 9;
+    const inD = []; for (let n = 0; n < N; n++) if (districtOf(n) === d) inD.push(n);
+    const pref = inD[Math.floor(hr(st, H_VSPOT, k) * inD.length)];
+    let node = nearestOk(pref, ok, inD);
+    if (node < 0) node = nearestOk(pref, ok, [...Array(N).keys()]);
+    if (node < 0) return;
+    const vt = st.cfg.vtypes || ['ombra'];
+    const type = vt[Math.floor(hr(st, H_VAMP, 100 + k) * vt.length)];
+    addVampire(st, node, type);
     st.events.push({ type: 'spawnV', d, vtype: type });
   }
   function spawnAt(st, node, size) {
@@ -436,17 +453,19 @@
 
   function itemKind(st) {
     const ups = st.cfg.ups.filter(u => (u === 'birra' ? st.move < 3 : u === 'lanterna' ? !st.lampBonus : u === 'borraccia' ? st.oilMax === OIL_MAX : false));
-    if (ups.length && rand(st) < 0.35) return { cat: 'up', kind: pick(st, ups) };
-    return { cat: 'card', kind: pick(st, st.cfg.cards) };
+    const k = st.sik || 0;
+    if (ups.length && hr(st, H_ITEM, 10 * k + 1) < 0.35) return { cat: 'up', kind: ups[Math.floor(hr(st, H_ITEM, 10 * k + 2) * ups.length)] };
+    return { cat: 'card', kind: st.cfg.cards[Math.floor(hr(st, H_ITEM, 10 * k + 3) * st.cfg.cards.length)] };
   }
-  function placeItem(st, near) {
+  function placeItem(st, near, slot) {
     const ok = n => !st.off[n] && !isStop(st, n) && n !== st.pos && !vampAt(st, n) &&
       !waiting(st).some(p => p.node === n) && !st.items.some(i => i.node === n || manhattan(i.node, n) < 2) &&
       manhattan(n, st.pos) >= 2 && (near === undefined || districtOf(n) === near);
-    const cand = [];
-    for (let n = 0; n < N; n++) if (ok(n)) cand.push(n);
-    if (!cand.length) return;
-    st.items.push({ id: 'i' + st.nextId++, node: pick(st, cand), ...itemKind(st) });
+    const k = (st.sik = slot || 9);
+    const pool = []; for (let n = 0; n < N; n++) if (near === undefined || districtOf(n) === near) pool.push(n);
+    const node = nearestOk(pool[Math.floor(hr(st, H_ITEM, 10 * k) * pool.length)], ok, pool);
+    if (node < 0) return;
+    st.items.push({ id: 'i' + st.nextId++, node, ...itemKind(st) });
   }
 
   function planVampires(st) {
@@ -464,7 +483,7 @@
         const c = [];
         for (let n = 0; n < N; n++) if (dist[n] > 0 && districtOf(n) === ad) c.push(n);
         if (!c.length) for (let n = 0; n < N; n++) if (dist[n] > 0) c.push(n);
-        if (c.length) { c.sort((a, b) => dist[a] - dist[b]); target = c[Math.floor(rand(st) * Math.min(3, c.length))]; }
+        if (c.length) { c.sort((a, b) => (dist[a] - dist[b]) || (a - b)); target = c[Math.floor(hr(st, H_WANDER, st.vamps.indexOf(v)) * Math.min(3, c.length))]; }
       }
       v.plan = []; v.fly = false; v.douse = -1;
       if (target >= 0) {
@@ -526,10 +545,10 @@
     st.cond = cfg.cond || condKey || pick(st, CONDS).key;
     genCity(st);
     st.pos = st.stops[1].node;
-    spawnPassenger(st, 0, 2); spawnPassenger(st, 0, 1); spawnPassenger(st, 1, 2);
+    spawnPassenger(st, 0, 2, 11); spawnPassenger(st, 0, 1, 12); spawnPassenger(st, 1, 2, 13);
     const v0 = cfg.v0 !== undefined ? cfg.v0 : 2;
-    for (let i = 0; i < v0; i++) spawnVampire(st, [0, 2, 1][i % 3]);
-    for (let i = 0; i < cfg.items; i++) placeItem(st);
+    for (let i = 0; i < v0; i++) spawnVampire(st, [0, 2, 1][i % 3], 20 + i);
+    for (let i = 0; i < cfg.items; i++) placeItem(st, undefined, 30 + i);
     planVampires(st);
     st.events = [];
     return st;
@@ -630,16 +649,16 @@
     const phaseTurn = st.turn === Math.floor(st.turns / 3) + 1 || st.turn === Math.floor((2 * st.turns) / 3) + 1;
     if (phaseTurn) st.events.push({ type: 'phase', d: ad });
     if (st.turn <= st.turns - 3 && waiting(st).length < MAX_WAIT) {
-      if (rand(st) < cfg.pax) {
-        const size = rand(st) < 0.35 ? 1 : rand(st) < 1 - cfg.big ? 2 : 3;
-        spawnPassenger(st, rand(st) < 0.8 ? ad : Math.floor(rand(st) * 3), size);
+      if (hr(st, H_PAX, 1) < cfg.pax) {
+        const size = hr(st, H_PAX, 2) < 0.35 ? 1 : hr(st, H_PAX, 3) < 1 - cfg.big ? 2 : 3;
+        spawnPassenger(st, hr(st, H_PAX, 4) < 0.8 ? ad : Math.floor(hr(st, H_PAX, 5) * 3), size, 1);
       }
-      if (phaseTurn) spawnPassenger(st, ad, 2);
+      if (phaseTurn) spawnPassenger(st, ad, 2, 2);
     }
     const maxV = st.cond === 'luna' ? cfg.maxV - 1 : cfg.maxV;
-    if (st.turn % cfg.vampEvery === 0 && st.vamps.length < maxV) spawnVampire(st, ad);
-    if (cfg.vampRefill && st.vamps.length < Math.min(2, maxV)) spawnVampire(st, ad);
-    if (st.turn % cfg.itemEvery === 0 && st.items.length < 3 && st.turn < st.turns - 2) { placeItem(st, ad); st.events.push({ type: 'newItem' }); }
+    if (st.turn % cfg.vampEvery === 0 && st.vamps.length < maxV) spawnVampire(st, ad, 1);
+    if (cfg.vampRefill && st.vamps.length < Math.min(2, maxV)) spawnVampire(st, ad, 2);
+    if (st.turn % cfg.itemEvery === 0 && st.items.length < 3 && st.turn < st.turns - 2) { placeItem(st, ad, 1); st.events.push({ type: 'newItem' }); }
     planVampires(st);
     return stun;
   }
@@ -726,9 +745,9 @@
   function score(st) {
     let total = 0;
     const rows = st.stats.map((s, i) => {
-      const mult = s.taken === 0 && s.saved > 0 ? 2 : 1;
-      total += s.saved * mult;
-      return { name: DISTRICTS[i].name, saved: s.saved, taken: s.taken, mult, pts: s.saved * mult };
+      const bonus = s.taken === 0 && s.saved > 0 ? CLEAN_BONUS : 0;
+      total += s.saved + bonus;
+      return { name: DISTRICTS[i].name, saved: s.saved, taken: s.taken, bonus, pts: s.saved + bonus };
     });
     const lost = st.stats.reduce((a, s) => a + s.taken, 0);
     let stars = 0;
@@ -737,10 +756,11 @@
   }
 
   const LOSS_STARS = [4, 2, 0];
+  const CLEAN_BONUS = 4;
   const dailySeed = (d = new Date()) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 
   const api = {
-    LOSS_STARS, COLS, ROWS, LAMP_MAX, OIL_MAX, N, HAND_MAX, DISTRICTS, CONDS, NB, CARDS, UPGRADES, LEVELS,
+    LOSS_STARS, CLEAN_BONUS, COLS, ROWS, LAMP_MAX, OIL_MAX, N, HAND_MAX, DISTRICTS, CONDS, NB, CARDS, UPGRADES, LEVELS,
     rowOf, colOf, districtOf, isStop, isLit, openStops, legalMoves, applyMove, newGame, score, lampMax,
     playInstant, paxNext, paxMaps, waiting, dailySeed, bfs, manhattan, activeDistrict, spawnAt, addVampire, planVampires, id,
   };
@@ -806,7 +826,7 @@
     ['tram', 'Alle fermate fai <b>il pieno d\'olio</b>. Da una fermata puoi prendere il tram per un\'altra.'],
     ['item', 'Sul terreno trovi dei <b>?</b>: passaci sopra per prenderli. Possono essere <b>carte</b> o <b>potenziamenti</b> che valgono per tutta la notte, come la <b>pinta di birra</b> che ti fa camminare 3 incroci.'],
     ['card', '<b>Carte</b> (al massimo 4): tocca la carta e poi dove andare. Tanica e Croce agiscono subito.'],
-    ['dawn', '<b>All\'alba</b> è salvo chi non è stato preso: al tram, alla luce o ancora in strada. Nei <b>capitoli</b> contano le persone perse (al massimo 4 per una stella). Nella <b>sfida di oggi</b> conta chi salvi, e un quartiere senza vittime vale il doppio.'],
+    ['dawn', '<b>All\'alba</b> è salvo chi non è stato preso: al tram, alla luce o ancora in strada. Nei <b>capitoli</b> contano le persone perse (al massimo 4 per una stella). Nella <b>sfida di oggi</b> conta chi salvi, e ogni quartiere senza vittime vale 4 punti in più.'],
   ];
   $('rulesList').innerHTML = RULES.map(([k, t]) => `<li>${ic(k)}<span>${t}</span></li>`).join('');
 
@@ -1031,7 +1051,7 @@
     $('ups').innerHTML = st.ups.map(u => icon(u)).join('');
     const ad = UC.activeDistrict(st);
     $('chips').innerHTML = sc.rows.map((r, i) =>
-      `<div class="chip ${i === ad && !st.over ? 'active' : ''}">${r.name} <span class="s">${r.saved}</span><span class="m ${r.taken ? 'lost' : ''}">×2</span></div>`).join('');
+      `<div class="chip ${i === ad && !st.over ? 'active' : ''}">${r.name} <span class="s">${r.saved}</span><span class="m ${r.taken ? 'lost' : ''}">+${UC.CLEAN_BONUS}</span></div>`).join('');
   }
 
   // ---------- messaggi ----------
@@ -1078,7 +1098,7 @@
     6: { only: I(5, 2), hint: 'Da una fermata il <b>tram</b> ti porta a un\'altra in un solo turno. <b>Tocca la fermata del Porto.</b>' },
     7: { only: I(5, 3), hint: '<b>Accendi la strada</b> tra il gruppo e la fermata.' },
     8: { setup: () => { UC.spawnAt(st, I(0, 4), 2); st.items.push({ id: 'tq', node: I(4, 3), cat: 'up', kind: 'birra' }); },
-      hint: 'Ora sei da solo. Un quartiere <b>senza vittime vale il doppio</b>. Vedi il <b>?</b>? Passaci sopra: sul terreno trovi carte e potenziamenti. Resisti fino all\'alba.' },
+      hint: 'Ora sei da solo. Un quartiere <b>senza vittime vale 4 punti in più</b>. Vedi il <b>?</b>? Passaci sopra: sul terreno trovi carte e potenziamenti. Resisti fino all\'alba.' },
     9: { setup: () => UC.addVampire(st, I(0, 0)) },
     10: { setup: () => UC.spawnAt(st, I(4, 4), 1) },
   };
@@ -1230,7 +1250,7 @@
     $('endSub').textContent = `${c.name} · ${left ? left + ' ancora in strada all\'alba: salvi anche loro' : 'tutti al sicuro prima dell\'alba'}`;
     $('endScore').textContent = sc.total;
     $('endTable').innerHTML = sc.rows.map(r =>
-      `<tr><td>${r.name}</td><td>${r.saved} ${r.saved===1?'salvato':'salvati'} · ${r.taken} ${r.taken===1?'preso':'presi'}</td><td class="r">${r.mult === 2 ? '×2' : ''}</td><td class="r"><b>${r.pts}</b></td></tr>`).join('');
+      `<tr><td>${r.name}</td><td>${r.saved} ${r.saved===1?'salvato':'salvati'} · ${r.taken} ${r.taken===1?'preso':'presi'}</td><td class="r">${r.bonus ? '+' + r.bonus : ''}</td><td class="r"><b>${r.pts}</b></td></tr>`).join('');
     $('endStars').innerHTML = '';
     $('btnNext').style.display = 'none';
     $('btnRandom').textContent = mode === 'level' ? 'La stagione' : 'Notte casuale';
@@ -1284,7 +1304,7 @@
     const sc = UC.score(st);
     const c = UC.CONDS.find(c => c.key === st.cond);
     const txt = `Ultima Corsa · ${daily ? dateLabel() : 'notte casuale'} · ${c.name}\n★ ${sc.total}\n` +
-      sc.rows.map(r => `${r.name} ${'🏮'.repeat(Math.min(r.saved, 8))}${r.taken ? ' 🦇' + r.taken : ' ×2'}`).join('\n');
+      sc.rows.map(r => `${r.name} ${'🏮'.repeat(Math.min(r.saved, 8))}${r.taken ? ' 🦇' + r.taken : ' +' + UC.CLEAN_BONUS}`).join('\n');
     try { await navigator.clipboard.writeText(txt); $('btnCopy').textContent = 'Copiato'; }
     catch (e) { $('btnCopy').textContent = 'Copia non riuscita'; }
     setTimeout(() => $('btnCopy').textContent = 'Copia il risultato', 1500);
