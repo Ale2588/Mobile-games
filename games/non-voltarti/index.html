@@ -53,7 +53,7 @@ button.active{background:#4a3f25;border-color:var(--lamp);color:#fff3d4}
 .me.pic.on img{border-color:var(--lamp);box-shadow:0 0 14px rgba(232,197,122,.85)}
 .mon{width:100%;height:100%;position:relative;display:block}.mon img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 4px #000)}.mon.sleep{opacity:.5}.mon .glow{position:absolute;left:0;right:0;top:24%;display:flex;gap:4px;justify-content:center}.mon .glow span{width:5px;height:5px;border-radius:50%}.mon.tall .glow span{background:#fff;box-shadow:0 0 6px #fff}.mon.beast .glow span{background:#ff5b48;box-shadow:0 0 7px #ff3b2a}.mon em{position:absolute;bottom:-2px;left:0;right:0;text-align:center;font:12px system-ui,sans-serif;color:#ffd0c8;font-style:normal}
 .vign{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;margin:0 0 18px;box-shadow:0 12px 30px -12px #000;filter:saturate(.9)}
-.cover .vign{margin-top:-6px}.cover h1{margin-top:10px}
+.cover .vign{margin-top:-6px}.pick{margin:8vh 0 22px}.cover h1{margin-top:10px}
 .cell.tx{background-image:none!important;isolation:isolate}
 .cell.tx::before,.cell.tx::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
 .cell.tx::before{background:var(--tx) center/cover}
@@ -302,6 +302,7 @@ function generate(seed) {
   }
   return null;
 }
+const FROM_SITE = typeof location !== "undefined" && /[?&]play\b/.test(location.search);
 let solo = null,
   howtoBack = "play";
 function howtoSeen() {
@@ -979,7 +980,7 @@ function draw() {
   let c = C(),
     brand = '<div class="brand">Small Hours · Non voltarti</div>';
   if (screen === "cover") {
-    root.innerHTML = `<div class="scene cover">${brand}${art("ch3")}<h1>Non voltarti</h1><p class="lede">La macchina è nel fosso. Casa è lontana.<br>Riporta indietro Marta, Luca e Ines.</p>${notice ? `<p class="small">${notice}</p>` : ""}${
+    root.innerHTML = `<div class="scene cover">${FROM_SITE ? `<h2 class="pick">Come vuoi giocare?</h2>` : `${brand}${art("ch3")}<h1>Non voltarti</h1><p class="lede">La macchina è nel fosso. Casa è lontana.<br>Riporta indietro Marta, Luca e Ines.</p>`}${notice ? `<p class="small">${notice}</p>` : ""}${
       s && !ended ? row(btn("resume", `Riprendi · ${ROMAN[index]} ${chapters[index].title}`, false, true)) : ""
     }${row(
       btn(
