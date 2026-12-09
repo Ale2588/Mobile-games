@@ -1,0 +1,49 @@
+{
+ "slug": "prima-che-faccia-buio",
+ "title": {
+  "it": "Prima che faccia buio",
+  "en": "Before Dark"
+ },
+ "hook": {
+  "it": "Il bosco è generoso. La notte no.",
+  "en": "The woods are generous. The night is not."
+ },
+ "lead": {
+  "it": "Un autunno a funghi nei boschi sopra Torre Mondovì: castagneti, vigne, borgate abbandonate. Il pomeriggio è lungo e pieno di sorprese. Ma quando sorge la luna il sentiero scompare, ed escono i lupi.",
+  "en": "An autumn of mushroom hunting in the woods above Torre Mondovì: chestnut groves, vineyards, abandoned hamlets. The afternoon is long and full of surprises. But when the moon rises the path disappears, and the wolves come out."
+ },
+ "howto": {
+  "it": [
+   "Tocca una casella vicina per camminare: ogni passo sono cinque minuti.",
+   "Raccogli funghi, fotografa gli animali, completa gli obiettivi: sono tutti facoltativi.",
+   "Dal tramonto puoi tornare in piazza. Di notte fiammiferi, esche e flash tengono lontani i lupi; le cappelle sono rifugi."
+  ],
+  "en": [
+   "Tap a nearby square to walk: each step takes five minutes.",
+   "Gather mushrooms, photograph animals, complete objectives: all optional.",
+   "From sunset you can head back to the square. At night matches, bait and flash keep the wolves away; chapels are shelters."
+  ]
+ },
+ "campaign": {
+  "it": "Dodici escursioni da settembre a novembre in otto territori, ognuna con il suo tempo e i suoi incontri. Più la sfida del giorno, uguale per tutti.",
+  "en": "Twelve outings from September to November across eight territories, each with its own weather and encounters. Plus the daily challenge, the same for everyone."
+ },
+ "minutes": [
+  8,
+  15
+ ],
+ "difficulty": 3,
+ "accent": "#7fd0a0",
+ "chapters": 0,
+ "free": "daily",
+ "price": {
+  "eur": 1.99
+ },
+ "status": "live",
+ "lang": [
+  "it"
+ ],
+ "new": true,
+ "order": 3,
+ "group": "sera"
+}
