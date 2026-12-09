@@ -5,7 +5,7 @@ Uso:  python3 tools/build.py
 Legge site.config.json, i18n/*.json, games/*/manifest.json e il design system.
 Nessuna dipendenza esterna.
 """
-import json, shutil, html
+import json, shutil, html, hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -265,7 +265,7 @@ def build_lang(L):
     <span class="play__title">{e(g['title'][L])}</span>
     <button type="button" class="play__fb" data-feedback>{t(L, 'trial.cta')}</button>
   </div>
-  <iframe class="play__frame" src="{R}games/{s}/index.html?play" title="{e(g['title'][L])}" allow="clipboard-write"></iframe>
+  <iframe class="play__frame" src="{R}games/{s}/index.html?play&v={hashlib.sha1((ROOT / 'games' / s / 'index.html').read_bytes()).hexdigest()[:8]}" title="{e(g['title'][L])}" allow="clipboard-write"></iframe>
 </div>
 <div class="sheet-backdrop" data-sheet="exit" hidden></div>
 <div class="sheet" data-sheet="exit" role="dialog" aria-modal="true" aria-labelledby="exT" hidden>
