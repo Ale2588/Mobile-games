@@ -1,0 +1,49 @@
+{
+ "slug": "lontano-dal-fuoco",
+ "title": {
+  "it": "Lontano dal fuoco",
+  "en": "Far from the Fire"
+ },
+ "hook": {
+  "it": "Esci dal cerchio del falò. Il bosco ti aspetta.",
+  "en": "Step out of the firelight. The woods are waiting."
+ },
+ "lead": {
+  "it": "Notte di campo scout in montagna. Una torcia a dinamo, un fazzolettone rosso e il bosco che si allunga oltre le tende: porta un segnale, ritrova chi si è perso, torna al fuoco prima che i lupi ti trovino.",
+  "en": "A scout camp night in the mountains. A crank torch, a red neckerchief and the woods stretching beyond the tents: carry a signal, find whoever got lost, get back to the fire before the wolves find you."
+ },
+ "howto": {
+  "it": [
+   "Trascina per muoverti.",
+   "B accende e spegne la torcia; tienilo premuto per ricaricarla. La luce mostra il terreno ma attira attenzioni.",
+   "A fa un lampo: per difenderti e per rispondere ai segnali."
+  ],
+  "en": [
+   "Drag to move.",
+   "B turns the torch on and off; hold it to recharge. Light shows the ground but draws attention.",
+   "A makes a flash: to defend yourself and to answer signals."
+  ]
+ },
+ "campaign": {
+  "it": "Dieci uscite che si aprono una dopo l'altra, dalla prima ronda alla tormenta, fino all'alba. E A zonzo: la valle libera, senza nemici e senza fretta.",
+  "en": "Ten outings that open one after another, from the first round to the blizzard, until dawn. And A zonzo: the free valley, no enemies and no hurry."
+ },
+ "minutes": [
+  5,
+  12
+ ],
+ "difficulty": 3,
+ "accent": "#e2463a",
+ "chapters": 0,
+ "free": "daily",
+ "price": {
+  "eur": 1.99
+ },
+ "status": "live",
+ "lang": [
+  "it"
+ ],
+ "new": true,
+ "order": 1,
+ "group": "sera"
+}
