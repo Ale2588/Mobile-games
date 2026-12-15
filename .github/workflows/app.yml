@@ -43,6 +43,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            app/android/**/*.gradle*
+            app/android/gradle/wrapper/gradle-wrapper.properties
 
       - name: SDK Android 37
         # L'SDK è già sul runner (ANDROID_HOME); aggiungo solo la piattaforma richiesta da Capacitor 9.
@@ -80,7 +84,10 @@ jobs:
 
       - name: APK di prova (debug)
         working-directory: app/android
-        run: ./gradlew --no-daemon assembleDebug -PshVersionCode=${{ steps.ver.outputs.code }} -PshVersionName=${{ steps.ver.outputs.name }}
+        # Maven Central a volte risponde 429 ai runner: un secondo tentativo dopo una pausa.
+        run: |
+          ARGS="--no-daemon assembleDebug -PshVersionCode=${{ steps.ver.outputs.code }} -PshVersionName=${{ steps.ver.outputs.name }}"
+          ./gradlew $ARGS || { sleep 60; ./gradlew $ARGS --refresh-dependencies; }
 
       - name: Chiave di firma
         if: env.HAS_KEYSTORE == 'true'
