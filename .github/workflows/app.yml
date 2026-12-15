@@ -124,4 +124,6 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           name: Small Hours ${{ steps.ver.outputs.name }}
+          # Le versioni 0.x sono prove: pre-release, non "ultima versione".
+          prerelease: ${{ startsWith(steps.ver.outputs.name, '0.') }}
           files: out/*
