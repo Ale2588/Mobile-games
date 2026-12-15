@@ -5,11 +5,14 @@ name: App Android
 #  - Pull request che toccano app/: APK di prova.
 #  - "Run workflow" a mano: APK di prova (e build firmate se ci sono i segreti).
 #  - Tag app-vX.Y.Z: versione X.Y.Z, build firmate e una GitHub Release con l'APK.
+#  - Push sul branch app-release: come un tag, con la versione di app/package.json
+#    (crea il tag app-vX.Y.Z insieme alla Release).
 
 on:
   workflow_dispatch:
   push:
     tags: ["app-v*"]
+    branches: ["app-release"]
   pull_request:
     paths: ["app/**", ".github/workflows/app.yml"]
 
@@ -62,12 +65,13 @@ jobs:
       - name: Versione
         id: ver
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then
-            NAME="${GITHUB_REF#refs/tags/app-v}"
+          if [[ "$GITHUB_REF" == refs/tags/app-v* || "$GITHUB_REF" == refs/heads/app-release ]]; then
+            if [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then NAME="${GITHUB_REF#refs/tags/app-v}"
+            else NAME=$(node -p "require('./app/package.json').version"); fi
             IFS=. read -r MA MI PA <<< "$NAME"
             CODE=$(( ${MA:-0} * 10000 + ${MI:-0} * 100 + ${PA:-0} ))
           else
-            NAME="1.0.0-dev.${GITHUB_RUN_NUMBER}"
+            NAME="$(node -p "require('./app/package.json').version")-dev.${GITHUB_RUN_NUMBER}"
             CODE=1
           fi
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
@@ -120,9 +124,11 @@ jobs:
           if-no-files-found: error
 
       - name: GitHub Release
-        if: startsWith(github.ref, 'refs/tags/app-v')
+        if: startsWith(github.ref, 'refs/tags/app-v') || github.ref == 'refs/heads/app-release'
         uses: softprops/action-gh-release@v3
         with:
+          tag_name: app-v${{ steps.ver.outputs.name }}
+          target_commitish: ${{ github.sha }}
           name: Small Hours ${{ steps.ver.outputs.name }}
           # Le versioni 0.x sono prove: pre-release, non "ultima versione".
           prerelease: ${{ startsWith(steps.ver.outputs.name, '0.') }}

@@ -1,7 +1,7 @@
 {
   "name": "small-hours-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Small Hours per Android e iOS: impacchetta con Capacitor lo stesso sito generato da tools/build.py.",
   "scripts": {
     "prepare-www": "python3 tools/prepare_www.py",
