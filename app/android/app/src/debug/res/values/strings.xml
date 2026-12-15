@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- Nome dell'APK di prova (build debug), diverso da quello dello store. -->
+    <string name="app_name">Small Hours dev</string>
+    <string name="title_activity_main">Small Hours dev</string>
+</resources>

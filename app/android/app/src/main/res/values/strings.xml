@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Small Hours</string>
+    <string name="title_activity_main">Small Hours</string>
+    <string name="package_name">games.smallhours.app</string>
+    <string name="custom_url_scheme">games.smallhours.app</string>
+</resources>
