@@ -78,6 +78,14 @@
       const done = s.stars.filter((x) => x > 0).length;
       return { stars, done, open: Math.min(done + 1, 10), total: 10 };
     }
+    if (slug === 'lontano-dal-fuoco') {
+      let w = null; try { w = JSON.parse(localStorage.getItem('scout.patrol.v2') || 'null'); } catch (e) {}
+      if (!w) return null;
+      const done = Array.from({ length: 10 }, (_, i) => w[i] === true).filter(Boolean).length;
+      if (!done) return null;
+      let next = 0; while (next < 10 && w[next] === true) next++;
+      return { stars: null, done, open: Math.min(next + 1, 10), total: 10, label: SH.t['game.outing'] };
+    }
     if (slug === 'la-demeter') {
       let d = null; try { d = JSON.parse(localStorage.getItem('demeter-voyage-18') || 'null'); } catch (e) {}
       const v = d && d.current;
@@ -109,7 +117,7 @@
   const reset = $('[data-reset]');
   if (reset) reset.addEventListener('click', () => {
     if (!confirm(SH.t['progress.resetConfirm'])) return;
-    try { Object.keys(localStorage).filter((k) => /^(uc-|nv-|sh:|demeter-voyage-)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    try { Object.keys(localStorage).filter((k) => /^(uc-|nv-|sh:|demeter-voyage-|scout\.)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
     location.reload();
   });
 
