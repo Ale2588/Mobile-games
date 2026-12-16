@@ -1,0 +1,39 @@
+<!doctype html><html lang="it"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>La Demeter · Il signore della notte</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050d14;color:#f6e5c4;font:16px Georgia,serif}main{max-width:min(100vw, max(350px,51dvh),560px);margin:auto;background:#0a161f;min-height:100dvh;box-shadow:0 0 70px #000}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}header{padding:7px 12px;background:#07121a}h1,h2,p{margin:0}h1{font-size:24px;font-weight:400;letter-spacing:1px}small,nav,.cap{font: bold 10px system-ui;letter-spacing:1.55px;text-transform:uppercase;color:#dbb77e}button{touch-action:manipulation;cursor:pointer;background:#152733;color:#f4dfba;border:1px solid #485058;border-radius:6px;padding:8px;min-height:42px;font:600 14px system-ui}button:disabled{opacity:.42;cursor:default}header button{width:44px;font:21px Georgia;background:transparent;border-color:#554933}nav{padding:8px 12px;border-block:1px solid #544739;letter-spacing:.7px;background:#101b22;font-size:11px}nav b{color:#ff9790}#ship{position:relative;aspect-ratio:1;background:url(nave.png) center/cover;isolation:isolate}#ship:before{content:'';position:absolute;inset:0;background:linear-gradient(#0000 20%,#00101e42 35%,#0005 60%,#00111c77 86%,#08151e);pointer-events:none}
+.room{position:absolute;background:transparent;border:0;width:33.33%;height:25%;display:flex;align-items:end;justify-content:center;gap:0;padding:0 0 5%;border-radius:0}
+.room.active{box-shadow:inset 0 0 0 1.5px #ffda92,inset 0 -12px 30px #ffc14c44}
+.room label{pointer-events:none;position:absolute;bottom:0;background:#06121dea;padding:2px 6px;white-space:nowrap;font:600 11px system-ui;border-radius:3px}
+.room.active label{background:#ffda92;color:#251615}
+.man{width:27%;max-width:38px;position:relative;filter:drop-shadow(1px 2px 2px black);animation:breathe 3s ease-in-out infinite alternate;transform-origin:bottom}
+.man svg{display:block;width:100%}.man em{position:absolute;top:-11px;left:45%;font:bold 12px Georgia;text-shadow:0 0 3px #000;color:white;white-space:nowrap}
+@keyframes breathe{to{transform:scaleY(.965) rotate(-2deg)}}@keyframes glint{to{opacity:.45}}
+#sea{position:absolute;bottom:1.5%;left:0;right:0;text-align:center;font:italic 14px Georgia;text-shadow:1px 1px 2px black}
+#moon{position:absolute;right:3%;top:3%;background:#030d16cf;color:#ffdfaa;padding:5px 9px;border-radius:3px;font-size:14px}
+#panel{padding:2px 12px 12px}h2{font-weight:400;font-size:22px}p{line-height:1.32;color:#e5d8c3;margin:6px 0 9px;font-size:15px}
+footer button{flex:1;padding:5px;line-height:1.15;min-height:47px}button.gold{background:linear-gradient(#ffe4aa,#dca961);color:#28180f;border:1px solid #ecc27b}button.red{background:#842b32;border-color:#cf7465;color:#fff4db;user-select:none;touch-action:none}
+.people{display:flex;gap:4px;margin-top:6px}.people button{padding:4px 8px;flex:auto;font:14px Georgia}.people .chosen{border-color:#e2b974;background:#382921}.people span{display:block;font:11px system-ui;color:#dfc5a0}
+dialog{background:#101f29;color:#f7e6bd;border:1px solid #ad8b59;width:min(92vw,450px);max-height:86dvh;border-radius:8px;padding:20px;box-shadow:0 8px 50px #000}dialog::backdrop{background:#02070dc9}dialog h2{margin:8px 0}dialog p{font-size:17px;margin:12px 0}dialog button{width:100%;margin-top:7px}hr{border:0;border-top:1px solid #65513c;margin:15px 0}dialog .sticky{position:sticky;bottom:0}#panel .cap{letter-spacing:.8px}.danger{color:#ff9b88}
+@media(max-height:700px){header{padding:3px 9px}nav{padding:5px 9px}p{font-size:14px;margin:4px 0}h1{font-size:21px}.room label{font-size:10px}#panel{padding:0 9px 5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+main{max-width:min(100vw, max(340px,51dvh),520px)}header{padding:3px 9px}header h1{font-size:21px}nav{padding:6px 9px}#tabs{display:flex;background:#030d15}
+#tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;flex:1;background:none;color:#bfb6a3;font:15px Georgia;min-height:36px;padding:5px 1px}
+#tabs .on{color:#ffdc95;border-color:#e9bc74;background:#212322}
+#ship{touch-action:pan-y;user-select:none}#ship:before{background:linear-gradient(transparent 8%,#04101b22 80%,#0a161f 100%)}
+.room.dim{background:#010a17a3}.room.dim label{color:#a6c3dc}.room.me{box-shadow:inset 0 0 22px 4px #b71d365e}.room.active{outline:1.5px solid #ffda92;outline-offset:-2px;box-shadow:inset 0 0 25px #fbc97a33}
+.room label{font-size:clamp(10px,2.7vw,12px);padding:2px 4px}.room.active label{color:#2c160e}
+.room .man{max-width:29px;min-width:0;flex-shrink:1}.man em{font-size:13px}.man svg{stroke-width:.65}
+#sea{bottom:1%;font-size:14px;line-height:1.08;padding:3px 8px;max-height:12%;overflow:auto}
+#moon{font:12px system-ui;top:2%;padding:4px 8px}
+#panel{padding:3px 10px 12px}.row h2{font-size:21px}.cap{font-size:10px}.people{overflow:auto}.people button{white-space:nowrap;min-height:38px}
+p{font-size:15px;margin:6px 0}footer{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}footer button{min-height:43px;font:600 13px system-ui;padding:4px 2px}
+footer button small{display:block;font:11px system-ui;letter-spacing:0;text-transform:none;color:inherit;opacity:.85}
+#shelf{display:flex;gap:4px;margin-top:6px}#shelf button{flex:1;padding:3px 0;background:none;border-color:#34434a;font-size:12px;min-height:36px}
+#shelf .on{color:#ffe0a6;border-color:#cc9957;background:#37281f}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.grid button{margin:0;font:14px Georgia;padding:4px 0;min-height:44px}.grid small{font-size:9px;display:block;letter-spacing:0}
+dialog p{font-size:16px}dialog a{color:#ffd590}dialog small{letter-spacing:1px}
+@media(max-height:740px){#ship{max-width:48dvh;margin:auto}#sea{font-size:12px}nav{font-size:10px}p{font-size:14px}footer button{min-height:40px}}
+</style><link rel="stylesheet" href="piano.css">
+<link rel="stylesheet" href="ponte-largo.css"><link rel="stylesheet" href="incisione.css"><link rel="stylesheet" href="teatro.css"><main><header><button onclick="book()" aria-label="Diario">☰</button><h1>La Demeter</h1><nav id="stats"></nav><button onclick="wide()" aria-label="Schermo intero" title="Schermo intero">⛶</button><button onclick="help()">?</button></header>
+<div id="ship"></div><div id="temper"></div><div id="tabs"></div><div id="logline"></div><section id="panel"></section></main>
+<dialog id="page"></dialog><script src="classica/ombre.js"></script><script src="classica/piano.js"></script><script src="classica/sete.js"></script><script src="classica/poteri.js"></script><script src="classica/rifugi.js"></script><script src="classica/teatro.js"></script><script src="classica/notte.js"></script></html>

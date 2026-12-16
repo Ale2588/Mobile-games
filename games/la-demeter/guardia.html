@@ -1,0 +1,40 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>La Demeter · L’ultima guardia</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#ffedc8;background:#04101c;font-family:Georgia,serif;text-align:center}
+main{position:relative;isolation:isolate;min-height:600px;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))}
+#sea{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+main:before{content:'';position:absolute;inset:0;background:linear-gradient(#030c18e8,transparent 23%,transparent 73%,#020b15 94%);z-index:-1}
+header,footer{width:min(94%,490px);margin:auto}header{position:relative}
+small,button,.hud,summary{font:600 13px system-ui;letter-spacing:1.6px}
+small{color:#edba70;text-transform:uppercase;font-size:12px;letter-spacing:2.5px}
+h1,h2,p{margin:0;font-weight:400}h1{font-size:clamp(29px,4.6vh,48px);letter-spacing:1px;margin:2px 0 7px;text-shadow:0 3px 8px #000}
+h1:before,h1:after{content:'✦';font-size:15px;vertical-align:middle;color:#daa05c;margin:0 13px}
+button{color:inherit;border:1px solid #e8c5916b;background:#0d2432;border-radius:8px;cursor:pointer;min-height:44px;touch-action:manipulation;letter-spacing:.3px;font-size:15px}
+button:active{transform:translateY(1px)}button:disabled{opacity:.52}
+#help{position:absolute;right:2px;top:3px;width:44px;border-radius:50%;font:italic 24px Georgia;background:#0b1c29aa}
+.hud{display:flex;justify-content:space-between;margin:0 auto;border-block:1px solid #9aafab40;padding:7px 4px;color:#c7e0e0;letter-spacing:.3px;font-weight:500;font-size:14px}
+.hud b{color:#ffd68b}
+#board{position:relative;min-height:0}#ship,#targets{position:absolute;inset:0;margin:auto;width:100%;height:100%;touch-action:manipulation}
+#targets button{position:absolute;border:0;background:none;transform:translate(-50%,-50%);min-height:0;border-radius:50%}
+footer{padding-top:2px}#message{font-size:clamp(16px,2.4vh,20px);line-height:1.22;min-height:2.6em;display:grid;place-items:center;text-shadow:0 1px 3px #000;white-space:pre-line}
+#alert{color:#ff9985;letter-spacing:1px;font:bold 13px system-ui;margin-bottom:5px}
+.actions{display:flex;gap:10px;margin:9px auto 0}.actions button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:49px}
+.gold{background:linear-gradient(#ffdf9a,#dfa155);color:#281b13;border:1px solid #ffe6b4;box-shadow:inset 0 0 0 3px #af6e3138}
+dialog{background:linear-gradient(155deg,#173744,#061520);color:inherit;width:min(92vw,410px);border:1px solid #cb9a60;box-shadow:0 22px 80px #0009;border-radius:12px;padding:24px 20px;max-height:90dvh}dialog::backdrop{background:#010810cf;backdrop-filter:blur(4px)}
+h2{font-size:30px;margin:10px 0 14px}dialog p{font-size:17px;line-height:1.36;margin:12px 0}dialog b{color:#ffc479}dialog button{width:100%;margin-top:8px}a{display:block;color:#a6c5cf;font:14px system-ui;margin-top:18px}#rules p{text-align:left}
+@media(max-height:700px){h1{font-size:27px;margin:0 0 3px}.hud{padding:4px}small{font-size:11px}.actions{margin-top:4px}.actions button{min-height:44px}#alert{margin-bottom:2px}}
+</style></head>
+<body><main><canvas id="sea"></canvas>
+<header><small id="night"></small><h1>La Demeter</h1><button id="help" aria-label="Come si gioca">?</button><div class="hud"><span id="safe"></span><span id="moves"></span><span id="cross"></span></div></header>
+<div id="board"><canvas id="ship"></canvas><div id="targets"></div></div>
+<footer><div id="alert"></div><div id="message" aria-live="polite"></div><div class="actions">
+<button id="stay"><svg width="20" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="9"/><path d="M11 5v6l4 2"/></svg>Attendi</button>
+<button id="bell" class="gold"><svg width="21" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4V2h4v2q5 1 5 8l3 6H2l3-6q0-7 5-8M9 19h6a3 3 0 0 1-6 0"/></svg><span></span></button></div></footer></main>
+<dialog id="rules"><small>Giornale di bordo</small><h2>L’ultima guardia</h2>
+<p>① Sei il capitano con la <b>lanterna dorata</b>. Tocca un cerchio luminoso per fare un passo. Il tempo scorre solo quando agisci.</p>
+<p>② Raggiungi i marinai in azzurro e guidali fino al <b>timone</b> in basso. Si spostano in fila dietro di te. Puoi attraversare la fila. Salvane almeno due la prima notte e tre nelle successive. Le travi spezzate bloccano il passaggio.</p>
+<p>③ Il vampiro punta l’ultimo della fila o, se sei solo, il marinaio più vicino a lui. <b>Il segno rosso</b> anticipa il suo prossimo passo. Se vi incrociate ti prende. Una volta per notte, la croce respinge il vampiro se attacca te o un marinaio che ti segue.</p>
+<p>Suona la campana per attirarlo a prua per quattro mosse senza perdere un turno. Attendi per lasciarlo passare. Il timone mette subito al sicuro tutta la fila.</p>
+<button class="gold" onclick="this.parentNode.close()">Torna sul ponte</button><button onclick="confirmRestart()">Ricomincia il viaggio</button><a href="prima.html">Gioca alla prima versione</a></dialog>
+<dialog id="result"></dialog><script src="logic.js?v=4"></script><script src="deck.js?v=4"></script></body></html>
