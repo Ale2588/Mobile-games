@@ -1,0 +1,60 @@
+#ship #moon{top:0;left:0;padding:1px 9px;border-radius:0;min-height:9.8%;height:9.8%;font:clamp(11px,2.1cqw,16px) Georgia;max-width:70%;z-index:5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ship[data-chapter="4"] .set:before,#ship[data-chapter="6"] .set:before,#ship[data-chapter="8"] .set:before,#ship[data-chapter="10"] .set:before{content:'';position:absolute;inset:0 0 64%;background:linear-gradient(170deg,#afc8cf55,#c2d5d9bb 72%,#9fb5bb55)}
+#ship[data-chapter="6"] .set:before{background:repeating-linear-gradient(110deg,#c1dff344 0 1px,transparent 1px 13px),linear-gradient(#081628b3,#12273722)}
+#ship[data-chapter="8"] .set:before{background:radial-gradient(circle at 68% 21%,#eeffffce,#c2eaff44 32%,transparent 70%)}
+#ship[data-chapter="10"] .set:before{background:linear-gradient(transparent 25%,#ff962940 70%,transparent)}
+#page:has(.voyage){padding:0;width:min(760px,calc(var(--w) - 30px));border-color:#aa8751}
+.voyage{background:linear-gradient(90deg,#06121be8,transparent 90%),url(teatro.png) center top/100% auto;padding:18px 22px 12px}
+.voyage h2{color:#fff1cd;font:normal clamp(27px,4vmax,42px) Georgia;text-shadow:0 2px 6px black;margin:4px 0 22px}
+.voyage i{color:#d1aa69;font-style:normal}
+.route{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#c0ab79,#c0ab79) center/100% 1px no-repeat}
+.route span{border:1px solid #998465;color:#d0b894;background:#0a1c24;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:13px Georgia}
+.route .now{color:#1a110b;background:#ffda8d;box-shadow:0 0 15px #f7af4c;border-color:#fff1bd}
+.route .past{color:#a5e5ce;background:#193f3c}
+.story{padding:16px 22px 20px}
+.story h2{font:normal 27px Georgia;margin:5px 0;color:#ffdea3}
+.story p{line-height:1.32;margin:9px 0}
+.story summary{cursor:pointer;padding:11px 0}
+.ledger{background:#07141b88;border-left:2px solid #99774a;font:13px/1.5 system-ui;color:#d9cebb;padding:7px 10px}
+.chapter{border-bottom:1px solid #4d493e;display:flex;gap:12px;align-items:baseline}
+.chapter details{flex:1}
+.chapter button{width:auto;min-height:34px;padding:4px 10px}
+.chapter.today{color:#f8cc7f}
+@media(max-height:500px) and (orientation:landscape),(max-width:500px) and (orientation:portrait){
+ #page:has(.voyage){display:grid;grid-template-columns:32% 1fr}
+ #page:has(.voyage):not([open]){display:none}
+ .voyage{position:sticky;top:0;align-self:start;padding:14px 9px;min-height:calc(var(--h) - 26px);background:linear-gradient(#07162180,#07162126 50%,#071621d9),url(teatro.png) 68% top/auto 100%}
+ .voyage h2{font-size:23px}
+ .route{gap:4px;display:grid;grid-template-columns:repeat(5,1fr);background:none}
+ .story{padding:11px 14px}.story p{font-size:14px}.story h2{font-size:22px}
+}
+#ship .remains{position:absolute;left:8%;bottom:0;color:#ffe4bc;font:clamp(20px,5cqw,42px) Georgia;text-shadow:0 2px 3px black,0 0 7px #cc5143}
+#ship .actors:has(.man):before{content:'';position:absolute;bottom:-4%;width:95%;height:19%;background:radial-gradient(ellipse,#000e,transparent 71%)}
+#ship .room.dim:not(.deck0):after{background:linear-gradient(119deg,#8fcaff39,transparent 39%),radial-gradient(ellipse at 33% 16%,#11436f52,#01091bd6 98%);box-shadow:inset 0 4px 10px #0009}
+#ship .room.bright:not(.deck0):before{background:radial-gradient(ellipse at 26% 18%,#ffebadb0,#f6a33952 37%,#34170170 86%);box-shadow:inset 0 0 10px #250e0370}
+#ship .room.bright>.lamp{box-shadow:0 0 9px 3px #ffb4347a;background:#48220b}
+#ship .room.dim .man:not(.conte){filter:saturate(.6) drop-shadow(-1px 0 1px #98cdffb0) drop-shadow(2px 2px 2px #000)}
+#ship .room.bright .man:not(.conte){filter:brightness(1.12) drop-shadow(-1px 0 1px #ffda84) drop-shadow(3px 2px 2px #2b0f06)}
+#ship .room.me .man.conte{filter:drop-shadow(-1px 0 1px #ffded0) drop-shadow(0 1px 4px #c6152e)}
+#ship .room.me label{background:linear-gradient(90deg,#560c1c,#a02e3a,#560c1c)}
+#ship .room.me{outline-color:#ff8593}
+#ship .room.me.active label{color:#fff4d8}
+#panel footer #drink{background:radial-gradient(ellipse at top,#aa3646,#510f21);border-color:#e29d79}
+.feeding #ship #pulse{gap:4px;box-shadow:inset 0 0 70px #000e;outline:1px solid #ba956866;outline-offset:-9px;background:radial-gradient(ellipse at center,#511421f7,#0b060eee 80%)}
+.feeding #ship #pulse.soft{background:radial-gradient(ellipse at 50% 35%,#1d394af5,#030c18ed 78%)}
+#pulse .cameo{position:relative;height:28%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3px #190e0c,0 0 0 4px #b58b57,0 5px 25px #050506;margin-bottom:7px}
+#pulse .face{height:100%;width:100%;background:radial-gradient(#945c35,#19120e);filter:sepia(.26)}
+#pulse .beat{position:absolute;bottom:15%;right:-10%}
+#pulse>.beat{position:static;font-size:23px}
+#pulse h2{margin:0 0 5px;font:normal clamp(17px,4cqw,27px) Georgia}
+#pulse small{color:#eac18a;letter-spacing:.13em}
+#pulse p{font-style:italic;margin:3px}
+@media(prefers-reduced-motion:no-preference){
+#ship .room.bright>.lamp{animation:wick 3.8s ease-in-out infinite alternate}
+#ship .room.bright:nth-child(odd)>.lamp{animation-delay:-2.2s}
+@keyframes wick{35%{box-shadow:0 0 5px #ffae29a8}46%,100%{box-shadow:0 0 14px 5px #ffb43485}}
+}
+.feeding #ship .room,.feeding #ship .set,.feeding #ship .legend,.feeding #ship #moon{visibility:hidden}
+.dispatch{margin:8px 0;padding:7px 12px;border-left:2px solid #e6b461;background:linear-gradient(90deg,#ad6c2b33,transparent)}
+.dispatch small{color:#ffcb86;letter-spacing:.13em}
+.story .dispatch p{margin:3px 0;color:#ffebc5;font-style:italic}

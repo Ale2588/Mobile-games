@@ -5,28 +5,28 @@
   "en": "The Demeter"
  },
  "hook": {
-  "it": "Luglio 1897, da Varna a Whitby. Nella stiva cinquanta casse di terra. Ogni notte manca un uomo.",
-  "en": "July 1897, from Varna to Whitby. Fifty boxes of earth in the hold. Every night a man goes missing."
+  "it": "Luglio 1897, da Varna a Londra. Dormi in una cassa di terra nella stiva. L'equipaggio non sa chi c'è a bordo.",
+  "en": "July 1897, from Varna to London. You sleep in a box of earth in the hold. The crew don't know who is aboard."
  },
  "lead": {
-  "it": "Sei il capitano. Di notte qualcosa esce dalle casse e dà la caccia all'equipaggio. Tieni in rotta la nave, salva chi puoi e arriva a Whitby: l'ultima notte, nella tempesta, devi essere al timone.",
-  "en": "You are the captain. At night something comes out of the boxes and hunts the crew. Keep the ship on course, save whom you can and reach Whitby: on the last night, in the storm, you must be at the helm."
+  "it": "Sei Dracula. Hai dieci notti per arrivare a Londra e devi sbarcare con almeno due marinai ancora vivi. Ogni notte esci dalla cassa, scegli chi mordere e torni a nasconderti prima dell'alba.",
+  "en": "You are Dracula. You have ten nights to reach London, and at least two sailors must still be alive when you land. Each night you leave your box, choose whom to bite and hide again before dawn."
  },
  "howto": {
   "it": [
-   "Di notte gira per la nave: ogni lavoro fatto la fa avanzare.",
-   "Se senti un grido, corri: col crocifisso puoi strappargli un marinaio. Ma poi darà la caccia a te.",
-   "Di giorno scegli: gettare una cassa in mare, pregare, sbarrare un boccaporto."
+   "Esci dalla cassa e muoviti per la nave: a piedi, in nebbia o in volo. Ogni mossa consuma tempo.",
+   "Tieni premuto per mordere. Guarda la vittima e lascia prima che si svegli o muoia nel posto sbagliato.",
+   "Le guardie imparano le tue abitudini. Rientra in un rifugio sicuro prima dell'alba."
   ],
   "en": [
-   "At night move around the ship: every job done moves her forward.",
-   "If you hear a scream, run: with the crucifix you can snatch a sailor from him. But then he hunts you.",
-   "By day choose: throw a box overboard, pray, bar a hatch."
+   "Leave your box and move around the ship on foot, as mist or in flight. Every move costs time.",
+   "Hold to bite. Watch your victim and let go before they wake, or die in the wrong place.",
+   "The watch learns your habits. Get back to a safe refuge before dawn."
   ]
  },
  "campaign": {
-  "it": "Ogni viaggio è diverso: chi fa la guardia, cosa si rompe, chi sceglie lui. La sfida di oggi è uguale per tutti.",
-  "en": "Every voyage is different: who keeps watch, what breaks, whom he chooses. Today's challenge is the same for everyone."
+  "it": "Dieci notti di traversata, con salvataggi e cronaca. Vinci e si apre la Traversata maledetta: eventi rimescolati e nessun ritorno indietro.",
+  "en": "Ten nights at sea, with saves and a log. Win and the Cursed Crossing opens: shuffled events and no going back."
  },
  "minutes": [
   10,
@@ -39,7 +39,7 @@
  "price": {
   "eur": 1.99
  },
- "status": "lab",
+ "status": "live",
  "lang": [
   "it"
  ],

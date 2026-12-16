@@ -1,0 +1,20 @@
+.coffin{width:1.55em;height:1.05em;vertical-align:middle;display:inline-block;pointer-events:none}
+#ship .room.safe i{color:#adffe1;filter:drop-shadow(0 1px 2px black)}
+#ship .room.safe.me i{color:#ff737b}
+#ship .room.safe{background:linear-gradient(transparent 25%,#2fc39b4d);box-shadow:inset 0 -2px #76dec3}
+#ship .room.bad{box-shadow:inset 0 0 14px #b72435}
+#ship .room.me{box-shadow:inset 0 0 15px #e04d59}
+#ship .room.risk{background:#d32f3f73}
+#ship .room:has(.man) .coffin{width:1em}
+#tabs button.denbtn,#panel .denbtn{border:1px solid #68b7a0;background:linear-gradient(#1b5249,#10332f);color:#ccffec;border-radius:4px}
+#tabs .denbtn{flex:1.22;display:flex;align-items:center;justify-content:center;gap:4px}
+#tabs .denbtn svg{width:22px;height:20px}
+#tabs button{font-size:clamp(10px,1.55cqw,14px)}
+.mint{color:#9eebcf}.alert{color:#ff9e92}
+.dens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.dens .den{margin:0;text-align:left;background:#10332f;border:1px solid #488876;color:#ccffec;padding:7px;font:15px Georgia}
+.dens .den svg{float:left;margin:6px 6px 6px 0}
+.dens .den small{display:block;color:inherit;font:12px system-ui;letter-spacing:0}
+.dens .unsafe{background:#45191e;color:#ffc2ac;border-color:#a34f45}
+.dens .caution{background:#33241a;color:#ffdea6;border-color:#956e47}
+@container(max-width:700px){#tabs .denbtn svg{display:none}}

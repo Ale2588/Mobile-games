@@ -1,0 +1,84 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>La Demeter · Small Hours</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e9dfc9;background:radial-gradient(ellipse at top,#19323b,#08141e 60%,#050b10);font:15px/1.35 system-ui}main{max-width:460px;margin:auto;padding:12px;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:9px}h1,h2,p{margin:0}h1,h2{font:normal 36px Georgia;color:#ffdda0}h1{font-size:clamp(39px,12vw,57px)}small,.k{color:#9acbc9;letter-spacing:2px;text-transform:uppercase;font: bold 11px system-ui;letter-spacing:1.6px}section{border-block:1px solid #425159;padding:15px 0;margin:6px 0}p{margin:7px 0}button{font:600 15px system-ui;color:inherit;background:#182c36;border:1px solid #4d6569;border-radius:7px;min-height:47px;padding:8px;touch-action:manipulation;cursor:pointer}button:active{filter:brightness(1.4)}button:disabled{cursor:default}b,.gold{color:#ffd590}.primary{background:#ebc488;color:#11202b;border-color:#ffd89a}.row{display:flex;align-items:center;justify-content:space-between;gap:6px}.row button{flex:1}.row button:disabled{opacity:.45}.deck,.grid{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:12px}.grid{height:clamp(290px,49svh,445px);grid-template-rows:repeat(5,1fr)}.grid button{font-size:13px;font-weight:500;position:relative;padding:1px;line-height:1.23;background:#101e28;border-color:#30434d;color:#b1bfbe}.grid button:enabled{box-shadow:0 0 0 1px #8acbc8;color:#effffd;background:#193941}.grid .me{background:#244661;border-color:#99d9ff;color:white}.grid .red,.red{color:#ffa299;border-color:#e35e57}.grid button:before,.grid button:after{content:"";position:absolute;background:#769398}.grid .east:before{width:12px;height:2px;right:-13px;top:50%}.grid .south:after{height:12px;width:2px;bottom:-13px;left:50%}.grid em{display:block;font: bold 12px system-ui}.deck{font-size:10px;letter-spacing:1px;color:#90b3b8}.log{font:16px/1.25 Georgia;min-height:2.6em}.alert{background:#291e23;padding:9px;color:#ffbbb1;border-left:2px solid #eb7664}.bar{height:4px;background:#354550}.bar div{height:100%;background:#e8bc78}summary{cursor:pointer;color:#a6d7dc;padding:8px}article{font:19px/1.48 Georgia}footer{font-size:13px;color:#adbec6} @media(max-height:720px){main{gap:5px;padding:7px}.log{font-size:14px}.grid{height:46svh;min-height:290px}.alert{padding:5px}footer{font-size:12px}}
+</style><main id="app"></main><script>
+const ROOMS={
+  prua:{n:'Prua',d:0,p:0},trinchetto:{n:'Albero di trinchetto',d:0,p:1},ponte:{n:'Ponte',d:0,p:2},maestro:{n:'Albero maestro',d:0,p:3},timone:{n:'Timone',d:0,p:4},
+  alloggi:{n:'Alloggi',d:1,p:0},cambusa:{n:'Cambusa',d:1,p:1},corridoio:{n:'Corridoio',d:1,p:2},veleria:{n:'Deposito vele',d:1,p:3},cabina:{n:'Cabina del capitano',d:1,p:4},
+  stiva1:{n:'Stiva di prua',d:2,p:0},casse1:{n:'Le casse',d:2,p:1},casse2:{n:'Le casse',d:2,p:2},casse3:{n:'Le casse',d:2,p:3},stiva2:{n:'Stiva di poppa',d:2,p:4}};
+const EDGES=[['prua','trinchetto'],['trinchetto','ponte'],['ponte','maestro'],['maestro','timone'],['alloggi','cambusa'],['cambusa','corridoio'],['corridoio','veleria'],['veleria','cabina'],
+  ['stiva1','casse1'],['casse1','casse2'],['casse2','casse3'],['casse3','stiva2'],
+  ['prua','alloggi'],['ponte','corridoio'],['maestro','veleria'],['timone','cabina'],
+  ['alloggi','stiva1'],['cambusa','casse1'],['corridoio','casse2'],['cabina','stiva2']];
+const ek=(a,b)=>[a,b].sort().join('|');
+const NAMES=['Olgaren','Petrof','Ivanescu','Mirko','Andrej','Stefan','Dimitri','Vasile'];
+let SEED=1;function rnd(){SEED|=0;SEED=SEED+0x6D2B79F5|0;let t=Math.imul(SEED^SEED>>>15,1|SEED);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+const Rn=n=>Math.floor(rnd()*n);
+function todayN(){const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,10,25))/864e5)+1;}
+const app=document.querySelector('main'),rooms=Object.keys(ROOMS),names='Prua Trinchetto Ponte Maestro Timone Alloggi Cambusa Corridoio Veleria Cabina Sentina Casse·I Casse·II Casse·III Pompa'.split(' ')
+const label=r=>names[rooms.indexOf(r)],nb=r=>EDGES.filter(e=>e.includes(r)).map(e=>e.find(x=>x!==r))
+function dist(a,b){let q=[a],d={[a]:0};for(let r of q){if(r===b)return d[r];for(let n of nb(r))if(!(n in d)){q.push(n);d[n]=d[r]+1}}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Rn(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const events=[['Bonaccia','Il mare è immobile.'],['Nebbia','Lo vedi solo a un passo.'],['Marea','La pompa richiede due azioni.'],['Lupo','Al 6° e al 10° turno avanza di due passi.'],['Silenzio','La campana è senza battaglio.'],['Tempesta','Accendi il fanale a prua e chiudi la falla. Finisci al timone.']]
+const jobs={prua:'Fanale',maestro:'Vela',stiva2:'Pompa',cambusa:'Acqua',veleria:'Cime',alloggi:'Guardia',trinchetto:'Pennone',timone:'Rotta',stiva1:'Falla'}
+let s,seed,log
+const btn=(t,f,c='',off=false)=>`<button class="${c}" onclick="${f}" ${off?'disabled':''}>${t}</button>`
+const rules=`<details><summary>Come si gioca</summary><p>Segui le linee e tocca una stanza chiara per spostarti. Ogni mossa, lavoro o attesa costa un turno. ● indica i marinai. Le scritte dorate sono lavori.</p><p>Ogni lavoro vale 1 miglio. Con almeno 4 vivi all’alba ne guadagni 1 in più. Servono 12 miglia in 5 notti e almeno 2 marinai fino alla fine.</p><p>Quando è ferma puoi passarle accanto senza consumare croci. La creatura punta il marinaio più vicino alla sua cassa. Lo afferra se lo raggiunge. Entra nella sua stanza con una croce entro 3 azioni e prima dell’alba per salvarlo. Avrai 2 turni di vantaggio, poi inseguirà te per 3 turni. Se ti tocca consumi una croce o muori.</p><p>Da qualsiasi punto in coperta puoi attirarla verso il Ponte per 2 turni di caccia. Può colpirti lungo il percorso. Una volta per notte, prima della presa. Al buio senti la distanza. Normalmente la vedi entro 2 passi.</p></details>`
+function cover(){app.innerHTML=`<small>Small Hours　/　Ore piccole</small><h1>La Demeter</h1><div class="k">Varna　·　6 luglio 1897</div><section><article>Cinquanta casse di terra. Sei uomini. Sul registro di carico non c’è traccia del passeggero che stanotte ho visto scendere in stiva.</article></section><p>Porta almeno due uomini a Whitby. Hai cinque notti per coprire 12 miglia, poi dovrai superare la tempesta.</p>`+btn('Sfida di oggi · '+todayN(),'start(todayN()*7907+11)','primary')+btn('Viaggio casuale','start(Date.now()>>>0)')+rules}
+function start(v){SEED=seed=v;s={n:0,m:0,x:1,saved:0,crew:shuffle([...NAMES]).slice(0,6),order:[0,...shuffle([1,2,3,4]),5]};log='Il primo turno di guardia è appena iniziato.';prepare()}
+function prepare(){
+let e=s.order[s.n++],storm=e===5,loc=shuffle(['prua','ponte','maestro','alloggi','cambusa','corridoio','veleria','timone']),d=storm?'casse3':'casse'+(1+Rn(3))
+let crew=s.crew.map((name,i)=>({name,r:loc[i]})).sort((a,b)=>dist(d,a.r)-dist(d,b.r))
+let tasks=storm?['prua','stiva1']:[e===2?'stiva2':Rn(2)?'stiva1':'stiva2',...shuffle(['maestro','cambusa','prua','veleria','alloggi','trinchetto','timone']).slice(0,3)]
+Object.assign(s,{e,storm,t:1,p:storm?'casse2':'cabina',d,crewMap:crew,target:crew[0],tasks:Object.fromEntries(tasks.map(r=>[r,e===2&&r==='stiva2'?2:1])),work:0,wake:3,bells:e===4?0:1,lure:0,hold:0,rest:0,rage:0,gone:false,lost:'',phase:'day'})
+app.innerHTML=`<small>Giornale di bordo　/　${s.n} di 6</small><h2>${events[e][0]}</h2><article>${log}</article><section><b>${s.m}/12 miglia · ${s.crew.length} vivi · ✝ ${s.x}</b><p>${events[e][1]}</p><p>${tasks.map(r=>jobs[r]+' · '+label(r)).join('<br>')}</p><p class="red">Sotto ${label(s.target.r)} gratta qualcosa. È il turno di ${s.target.name}.</p></section><small>Un ordine prima del buio</small>`+btn('Pregare　·　+1 croce (max 3)','begin(0)','primary',s.x>=3)+btn('Gettare le casse　·　risveglio al turno 5','begin(1)')+btn('Armare una seconda campana　·　+1 uso','begin(2)','',e===4)+rules}
+function begin(i){if(s.phase!=='day')return;if(!i)s.x=Math.min(3,s.x+1);if(i===1)s.wake=5;if(i===2)s.bells++;s.phase='night';log=s.storm?events[5][1]:'Parti dalla cabina. Segui le linee verso i lavori in oro.';draw()}
+function finish(reason){s.phase='end';s.reason=reason;app.innerHTML=`<small>Giornale di bordo　/　Notte ${s.n}</small><h2>${reason?'Ultima pagina':'Whitby, all’alba'}</h2><article>${reason||'La nebbia si apre. Conto gli uomini che scendono sul molo. Poi, dalla stiva, un ultimo passo.'}</article><section>${s.m} miglia · ${s.crew.length} vivi · ${s.saved} soccorsi<p>${s.crew.join(' · ')}</p>${reason?'':'Punti '+(s.crew.length*3+2*s.saved)}</section>`+btn('Rigioca lo stesso viaggio','start(seed)','primary')+btn('Torna al porto','cover()')}
+function death(){s.lost=s.target.name;s.crew=s.crew.filter(n=>n!==s.lost);s.crewMap=s.crewMap.filter(c=>c!==s.target);s.gone=true;s.hold=0;log=s.lost+' non risponde più.'}
+function act(a){
+if(s.phase!=='night')return
+let here=s.tasks[s.p],touch=false
+if(nb(s.p).includes(a)){s.p=a;log='Sei in '+label(a)+'.'}
+else if(a==='stay'){if(here){if(!--s.tasks[s.p]){s.work++;log=jobs[s.p]+' in ordine.'}else log='Ancora una pompata.'}else log='Trattieni il respiro.'}
+else if(a==='bell'&&s.bells&&ROOMS[s.p].d===0&&!s.gone&&!s.hold&&!s.lure){s.bells--;s.lure=2;log='Il rintocco scende in stiva.'}else return
+function contact(){
+if(s.d!==s.p)return false
+if(!s.x){finish('La creatura ti ha raggiunto in '+label(s.p)+' al turno '+s.t+'. Non avevi più croci.');return true}
+s.x--;if(s.hold){s.hold=0;s.saved++;s.rage=3;s.lure=0;log=s.target.name+' è salvo. Ora cerca te.'}else log='Lo respingi. Perdi una croce.'
+s.d=nb(s.p).sort((a,b)=>ROOMS[b].d-ROOMS[a].d)[0];s.rest=2;return true}
+if(!s.gone&&s.t>=s.wake){
+touch=s.rest===0&&contact()
+if(!touch){
+if(s.hold){if(!--s.hold)death()}
+else if(s.rest)s.rest--
+else if(s.t>s.wake){
+let goal=s.lure?'ponte':s.rage?s.p:s.target.r
+for(let i=0;i<(s.e===3&&[6,10].includes(s.t)?2:1);i++){
+if(s.d!==s.p&&s.d!==goal)s.d=nb(s.d).find(n=>dist(n,goal)<dist(s.d,goal))
+if(contact())break
+if(!s.rage&&s.d===s.target.r){s.hold=3;log=s.target.name+' grida. Raggiungilo con una croce.';break}
+if(s.d===goal)break}
+if(s.lure)s.lure--
+if(s.phase==="end")return;if(s.rage&&!--s.rage){s.gone=true;log+=' Si ritira.'}
+}}}
+if(s.phase==='end')return
+if(s.t===12&&s.hold)death()
+if(s.crew.length<2)return finish('Dopo la perdita di '+s.lost+' resta un solo marinaio. Nessuno può più dare il cambio al timone.')
+if(++s.t<=12)return draw()
+if(s.storm)return finish(s.work<2?'La tempesta ci ha travolti. Lavori mancanti · '+Object.keys(s.tasks).filter(r=>s.tasks[r]).map(r=>jobs[r]).join(', '):s.p!=='timone'?'Al sorgere del sole il timone era incustodito. Siamo finiti sugli scogli.':'')
+let gain=s.work+Number(s.crew.length>=4);s.m=Math.min(12,s.m+gain)
+if(s.n===5&&s.m<12)return finish('La corrente ci porta al largo. Mancano ancora '+(12-s.m)+' miglia dopo cinque notti.')
+log=(s.lost?s.lost+' manca all’appello. ':'Rispondono tutti. ')+s.work+' lavori, '+(gain-s.work)+' miglia di guardia. '+(s.m===12?'La costa è in vista.':'')
+prepare()}
+function draw(){
+let {t,d,p,target,hold,gone,wake,storm}=s,awake=t>wake&&!gone,distance=dist(p,d),vis=awake&&(hold||distance<=(s.e===1?1:2)),task=s.tasks[p]
+let alert=gone?'Silenzio. Per stanotte sei al sicuro.':hold?target.name+' · '+label(d)+' · '+Math.min(hold,13-t)+' mosse per salvarlo':(s.rest?'Fermo per '+s.rest+' · ':!awake?'Risveglio a fine turno '+wake+' · ':distance+' passi · ')+(s.lure?'Ponte ×'+s.lure:s.rage?'Cerca te ×'+s.rage:'Punta '+target.name+' · '+label(target.r))
+let grid=rooms.map(r=>{
+let {p:y,d:x}=ROOMS[r],near=nb(p).includes(r),me=p===r,monster=vis&&r===d,crew=s.crewMap.find(c=>c.r===r),goal=crew===target&&!gone&&!s.rage
+let cl=[me?'me':'',monster?'red':'',nb(r).some(n=>ROOMS[n].d>x)?'east':'',y<4?'south':''].join(' ')
+return `<button style="grid-area:${y+1}/${x+1}" class="${cl}" ${near?'':'disabled'} onclick="act('${r}')">${label(r)}<em class="${monster||goal?'red':''}">${me?'TU ':''}${monster?(hold?'SOS':'OMBRA'):goal?'◎':crew?'●':''}</em>${s.tasks[r]?'<em class="gold">'+jobs[r]+(s.tasks[r]>1?' ×2':'')+'</em>':''}</button>`
+}).join('')
+app.innerHTML=`<div class="row"><small>${s.n}/6 · ${events[s.e][0]}</small><b>Turno ${t}/12</b></div><div class="row"><span>${s.m}/12 miglia · ${s.crew.length} vivi · ✝ ${s.x}</span><b>${storm?s.work+'/2 → Timone':'Lavori '+s.work+'/4'}</b></div><div class="bar"><div style="width:${100*s.m/12}%"></div></div><div class="alert">${alert}</div><div class="deck"><span>COPERTA</span><span>INTERNI</span><span>STIVA</span></div><div class="grid">${grid}</div><div class="log" role="status">${log}</div><div class="row">${btn(task?jobs[p]:'Resta',"act('stay')",task?'primary':'')}${btn('Campana '+s.bells,"act('bell')",'',!s.bells||ROOMS[p].d!==0||gone||hold||s.lure)}</div><footer>${hold&&distance===1?(s.x?'Tocca SOS per salvarlo · costa 1 croce':'Pericolo mortale · nessuna croce'):storm?'Fanale e falla, poi al timone entro il 12° turno.':'Tocca le stanze chiare · ◎ bersaglio · oro = lavoro'}</footer>`
+}
+cover()
+</script></html>
