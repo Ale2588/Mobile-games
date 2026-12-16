@@ -1,0 +1,28 @@
+{
+  "appId": "games.smallhours.app",
+  "appName": "Small Hours",
+  "webDir": "www",
+  "backgroundColor": "#07080b",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#01051d",
+      "showSpinner": false
+    }
+  }
+}

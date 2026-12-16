@@ -1,0 +1,26 @@
+{
+  "name": "small-hours-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Small Hours per Android e iOS: impacchetta con Capacitor lo stesso sito generato da tools/build.py.",
+  "scripts": {
+    "prepare-www": "python3 tools/prepare_www.py",
+    "sync": "npm run prepare-www && cap sync",
+    "android:apk": "npm run sync && cd android && ./gradlew assembleDebug"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0"
+  }
+}
