@@ -39,6 +39,7 @@
  "game.min": "min",
  "game.diff": "Difficulty",
  "game.none": "You haven't played yet.",
+ "game.night": "Night {n} of {t}",
  "game.chapter": "Chapter {n} of {t}",
  "game.stars": "{n} stars",
  "play.exit": "Exit",

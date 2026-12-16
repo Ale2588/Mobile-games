@@ -78,20 +78,29 @@
       const done = s.stars.filter((x) => x > 0).length;
       return { stars, done, open: Math.min(done + 1, 10), total: 10 };
     }
+    if (slug === 'la-demeter') {
+      let d = null; try { d = JSON.parse(localStorage.getItem('demeter-voyage-18') || 'null'); } catch (e) {}
+      const v = d && d.current;
+      if (!v || !v.night) return null;
+      const done = v.won ? 10 : v.night - (v.day && !v.end ? 0 : 1);
+      if (done <= 0) return null;
+      return { stars: null, done, open: Math.min(v.day && !v.end ? v.night + 1 : v.night, 10), total: 10, label: SH.t['game.night'] };
+    }
     return null;
   }
   let totS = 0, totC = 0;
   games.forEach((g) => {
     const p = progressOf(g.slug);
     if (!p) return;
-    totS += p.stars; totC += p.open;
-    const label = fmt(SH.t['game.chapter'], { n: p.open, t: p.total }) + ' · ' + fmt(SH.t['game.stars'], { n: p.stars });
+    const step = fmt(p.label || SH.t['game.chapter'], { n: p.open, t: p.total });
+    totS += p.stars || 0; totC += p.open;
+    const label = p.stars == null ? step : step + ' · ' + fmt(SH.t['game.stars'], { n: p.stars });
     $$(`[data-mine="${g.slug}"]`).forEach((el) => (el.textContent = label));
-    $$(`[data-mine-stars="${g.slug}"]`).forEach((el) => (el.textContent = p.stars + ' ★'));
+    if (p.stars != null) $$(`[data-mine-stars="${g.slug}"]`).forEach((el) => (el.textContent = p.stars + ' ★'));
     const list = $('[data-continue-list]');
     if (list && p.done > 0) {
       $('[data-continue]').hidden = false;
-      list.insertAdjacentHTML('beforeend', `<a class="row-card" data-game="${g.slug}" href="${SH.root + g.play}"><img src="${SH.root}${g.icon}" alt=""><div><p class="row-card__title">${g.title}</p><div class="t-small">${fmt(SH.t['game.chapter'], { n: p.open, t: p.total })}</div><div class="progress" style="margin-top:8px"><i style="width:${Math.round(p.done / p.total * 100)}%"></i></div></div><span class="stars">${p.stars} ★</span></a>`);
+      list.insertAdjacentHTML('beforeend', `<a class="row-card" data-game="${g.slug}" href="${SH.root + g.play}"><img src="${SH.root}${g.icon}" alt=""><div><p class="row-card__title">${g.title}</p><div class="t-small">${step}</div><div class="progress" style="margin-top:8px"><i style="width:${Math.round(p.done / p.total * 100)}%"></i></div></div>${p.stars == null ? '' : `<span class="stars">${p.stars} ★</span>`}</a>`);
     }
   });
   const ts = $('[data-total-stars]'); if (ts) ts.textContent = totS;
@@ -100,7 +109,7 @@
   const reset = $('[data-reset]');
   if (reset) reset.addEventListener('click', () => {
     if (!confirm(SH.t['progress.resetConfirm'])) return;
-    try { Object.keys(localStorage).filter((k) => /^(uc-|nv-|sh:)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    try { Object.keys(localStorage).filter((k) => /^(uc-|nv-|sh:|demeter-voyage-)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
     location.reload();
   });
 

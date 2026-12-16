@@ -146,7 +146,7 @@ def script(L, R):
         "email": CFG.get("feedbackEmail", ""),
         "games": [{"slug": g["slug"], "title": g["title"][L], "minutes": g["minutes"], "chapters": g.get("chapters", 0),
                    "play": url(L, "play", g["slug"]), "page": url(L, "game", g["slug"]), "cover": art(g["slug"], "cover.webp"), "icon": art(g["slug"], "icon.webp"), "hook": g["hook"][L], "minutesTxt": f"{g['minutes'][0]}–{g['minutes'][1]}"} for g in games if g.get("status") == "live"],
-        "t": {k: LANGS[L][k] for k in ("home.today", "home.night", "home.ticket", "home.ends", "home.onehand", "game.min", "fb.copied", "progress.resetConfirm", "game.chapter", "days", "daily.body", "daily.eyebrow", "game.stars")},
+        "t": {k: LANGS[L][k] for k in ("home.today", "home.night", "home.ticket", "home.ends", "home.onehand", "game.min", "fb.copied", "progress.resetConfirm", "game.chapter", "game.night", "days", "daily.body", "daily.eyebrow", "game.stars")},
     }
     return f'<script>window.SH={json.dumps(data, ensure_ascii=False)};</script>\n<script src="{R}assets/js/site.js"></script>\n'
 
