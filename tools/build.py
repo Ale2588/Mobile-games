@@ -36,6 +36,11 @@ def t(L, key, **kw):
     return s
 
 
+def art(slug, name):
+    """Percorso di un'immagine del gioco con la sua impronta, così il browser non tiene quella vecchia."""
+    return f"games/{slug}/{name}?v={hashlib.sha1((ROOT / 'games' / slug / name).read_bytes()).hexdigest()[:8]}"
+
+
 def url(L, page, slug=None):
     """Percorso relativo alla radice del sito, senza / iniziale."""
     p = LANGS[L]["paths"][page]
@@ -140,7 +145,7 @@ def script(L, R):
         "launch": CFG["launch"],
         "email": CFG.get("feedbackEmail", ""),
         "games": [{"slug": g["slug"], "title": g["title"][L], "minutes": g["minutes"], "chapters": g.get("chapters", 0),
-                   "play": url(L, "play", g["slug"]), "page": url(L, "game", g["slug"]), "hook": g["hook"][L], "minutesTxt": f"{g['minutes'][0]}–{g['minutes'][1]}"} for g in games if g.get("status") == "live"],
+                   "play": url(L, "play", g["slug"]), "page": url(L, "game", g["slug"]), "cover": art(g["slug"], "cover.webp"), "icon": art(g["slug"], "icon.webp"), "hook": g["hook"][L], "minutesTxt": f"{g['minutes'][0]}–{g['minutes'][1]}"} for g in games if g.get("status") == "live"],
         "t": {k: LANGS[L][k] for k in ("home.today", "home.night", "home.ticket", "home.ends", "home.onehand", "game.min", "fb.copied", "progress.resetConfirm", "game.chapter", "days", "daily.body", "daily.eyebrow", "game.stars")},
     }
     return f'<script>window.SH={json.dumps(data, ensure_ascii=False)};</script>\n<script src="{R}assets/js/site.js"></script>\n'
@@ -164,7 +169,7 @@ def game_card(L, g, R):
     if L not in g.get("lang", ["it", "en"]):
         b.append(badge("soon", t(L, "badge.itonly")))
     return f"""<a class="game-card" data-game="{g['slug']}" href="{R}{url(L, 'game', g['slug'])}">
-  <img class="game-card__art" src="{R}games/{g['slug']}/cover.webp" alt="" loading="lazy">
+  <img class="game-card__art" src="{R}{art(g['slug'], 'cover.webp')}" alt="" loading="lazy">
   <div class="game-card__shade"></div>
   <div class="game-card__top">{''.join(b)}</div>
   <div class="game-card__body">
@@ -180,7 +185,7 @@ def mini_card(L, g, R):
     if L not in g.get("lang", ["it", "en"]):
         b += badge("soon", t(L, "badge.itonly"))
     return f"""<a class="mini-card" data-game="{g['slug']}" href="{R}{url(L, 'game', g['slug'])}">
-  <span class="mini-card__art"><img src="{R}games/{g['slug']}/cover.webp" alt="" loading="lazy"><span class="mini-card__dur" aria-label="{g['minutes'][0]}–{g['minutes'][1]} {t(L, 'game.min')}">{g['minutes'][0]}–{g['minutes'][1]}′</span><span class="mini-card__top">{b}</span></span>
+  <span class="mini-card__art"><img src="{R}{art(g['slug'], 'cover.webp')}" alt="" loading="lazy"><span class="mini-card__dur" aria-label="{g['minutes'][0]}–{g['minutes'][1]} {t(L, 'game.min')}">{g['minutes'][0]}–{g['minutes'][1]}′</span><span class="mini-card__top">{b}</span></span>
   <span class="mini-card__title">{e(g['title'][L])}</span>
   <span class="mini-card__meta" data-mine-stars="{g['slug']}"></span>
 </a>"""
@@ -194,7 +199,7 @@ def build_lang(L):
     feat = games[0]
     body = f"""<section class="tonight" aria-labelledby="tonightTitle">
   <div class="tonight__row">
-    <img class="tonight__art" data-featured-img src="{R}games/{feat['slug']}/cover.webp" alt="">
+    <img class="tonight__art" data-featured-img src="{R}{art(feat['slug'], 'cover.webp')}" alt="">
     <div class="ticket">
       <span class="ticket__n" data-ticket-n>{t(L, 'home.ticket', n='')}</span>
       <span class="ticket__date" data-today></span>
@@ -240,7 +245,7 @@ def build_lang(L):
         itonly = L not in g.get("lang", ["it", "en"])
         badges = (badge("new", t(L, "badge.new")) if g.get("new") else "") + badge("free", t(L, "badge.free")) + (badge("soon", t(L, "badge.itonly")) if itonly else "")
         body = f"""<div class="game-hero">
-  <img src="{R}games/{s}/key.webp" alt="">
+  <img src="{R}{art(s, 'key.webp')}" alt="">
   <a class="btn btn--icon game-hero__back" href="{R}{url(L, 'home')}" aria-label="{t(L, 'game.back')}">←</a>
 </div>
 <div class="stack game-head">
@@ -255,7 +260,7 @@ def build_lang(L):
 <section class="section"><h2 class="t-h2">{t(L, 'game.campaign')}</h2><p class="t-body">{e(g['campaign'][L])}</p></section>
 <section class="section"><h2 class="t-h2">{t(L, 'game.yours')}</h2><div data-mine="{s}" class="t-body">{t(L, 'game.none')}</div></section>
 {trial_card(L)}"""
-        out.append((path, page(L, path, f"{g['title'][L]} · Small Hours", body, key="game", slug=s, tab="games", desc=g["hook"][L], game=s, og=f"games/{s}/cover.webp")))
+        out.append((path, page(L, path, f"{g['title'][L]} · Small Hours", body, key="game", slug=s, tab="games", desc=g["hook"][L], game=s, og=art(s, "cover.webp"))))
 
         path = url(L, "play", s)
         R = "../" * depth_of(path)
@@ -283,7 +288,7 @@ def build_lang(L):
     path = url(L, "daily")
     R = "../" * depth_of(path)
     rows = "".join(f"""<a class="row-card" data-game="{g['slug']}" href="{R}{url(L, 'play', g['slug'])}">
-  <img src="{R}games/{g['slug']}/icon.webp" alt="">
+  <img src="{R}{art(g['slug'], 'icon.webp')}" alt="">
   <div><p class="row-card__title">{e(g['title'][L])}</p><div class="t-small">{g['minutes'][0]}–{g['minutes'][1]} {t(L, 'game.min')}</div></div>
   <span class="btn btn--primary">{t(L, 'daily.play')}</span></a>""" for g in games if g.get("status") == "live")
     body = f"""<div class="stack" style="margin-top:var(--sp-4)">
@@ -299,7 +304,7 @@ def build_lang(L):
     path = url(L, "progress")
     R = "../" * depth_of(path)
     rows = "".join(f"""<div class="row-card" data-game="{g['slug']}">
-  <img src="{R}games/{g['slug']}/icon.webp" alt="">
+  <img src="{R}{art(g['slug'], 'icon.webp')}" alt="">
   <div><p class="row-card__title">{e(g['title'][L])}</p><div class="t-small" data-mine="{g['slug']}">{t(L, 'progress.nostore') if not g.get('chapters') else t(L, 'game.none')}</div></div>
   <span class="stars" data-mine-stars="{g['slug']}"></span></div>""" for g in games)
     body = f"""<div class="stack" style="margin-top:var(--sp-4)">

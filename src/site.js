@@ -48,7 +48,7 @@
   $$('[data-today]').forEach((el) => (el.textContent = today));
   if (featured) {
     const a = $('[data-featured]'); if (a) a.href = SH.root + featured.play;
-    const im = $('[data-featured-img]'); if (im) im.src = SH.root + 'games/' + featured.slug + '/cover.webp';
+    const im = $('[data-featured-img]'); if (im) im.src = SH.root + featured.cover;
     const ft = $('[data-featured-title]'); if (ft) ft.textContent = featured.title;
     const fh = $('[data-featured-hook]'); if (fh) fh.textContent = featured.hook;
     const fm = $('[data-featured-meta]'); if (fm) fm.textContent = featured.minutesTxt + ' ' + SH.t['game.min'] + ' · ' + SH.t['home.onehand'];
@@ -91,7 +91,7 @@
     const list = $('[data-continue-list]');
     if (list && p.done > 0) {
       $('[data-continue]').hidden = false;
-      list.insertAdjacentHTML('beforeend', `<a class="row-card" data-game="${g.slug}" href="${SH.root + g.play}"><img src="${SH.root}games/${g.slug}/icon.webp" alt=""><div><p class="row-card__title">${g.title}</p><div class="t-small">${fmt(SH.t['game.chapter'], { n: p.open, t: p.total })}</div><div class="progress" style="margin-top:8px"><i style="width:${Math.round(p.done / p.total * 100)}%"></i></div></div><span class="stars">${p.stars} ★</span></a>`);
+      list.insertAdjacentHTML('beforeend', `<a class="row-card" data-game="${g.slug}" href="${SH.root + g.play}"><img src="${SH.root}${g.icon}" alt=""><div><p class="row-card__title">${g.title}</p><div class="t-small">${fmt(SH.t['game.chapter'], { n: p.open, t: p.total })}</div><div class="progress" style="margin-top:8px"><i style="width:${Math.round(p.done / p.total * 100)}%"></i></div></div><span class="stars">${p.stars} ★</span></a>`);
     }
   });
   const ts = $('[data-total-stars]'); if (ts) ts.textContent = totS;
