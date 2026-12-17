@@ -96,7 +96,7 @@ function inside(p){return Math.abs(norm(angle(L,p)-beam))<HALF && dist(L,p)<800}
 function notify(text,secs=4){message=text;messageT=secs;el('hint').textContent=text;el('hint').style.opacity=1}
 const staticCanvas=document.createElement('canvas');staticCanvas.width=W*2;staticCanvas.height=H*2;const bg=staticCanvas.getContext('2d');bg.scale(2,2);
 function polygon(g,pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.closePath()}
-let seaArt=null,landArt=null,gradeCache=null;
+let seaArt=null,landArt=null,gradeCache=null,moodCache=null;
 const art={};
 function loadArt(key,src){
  if(typeof Image==='undefined')return;
@@ -132,7 +132,7 @@ function visibleShore(g){
 
 
 function makeBg(){
- gradeCache=null;
+ gradeCache=null;moodCache=null;
  const prevSeed=seed;seed=771;const g=bg,sea=g.createLinearGradient(0,0,W,H);sea.addColorStop(0,'#2d4d5c');sea.addColorStop(.42,'#263f4c');sea.addColorStop(1,'#132b38');g.fillStyle=sea;g.fillRect(0,0,W,H);if(seaArt){g.globalAlpha=.77;g.drawImage(seaArt,0,0,W,H);g.globalAlpha=1}
  const moon=g.createRadialGradient(330,30,10,310,150,300);moon.addColorStop(0,'#9bafaa44');moon.addColorStop(1,'#708e8a00');g.fillStyle=moon;g.fillRect(0,0,W,H);
  for(let i=0;i<3800;i++){let x=rnd()*W,y=rnd()*H;g.strokeStyle=rnd()>.5?'rgba(152,188,183,.07)':'rgba(2,18,31,.10)';g.lineWidth=.4+rnd();g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+3,y-1,x+4+rnd()*14,y);g.stroke()}
@@ -378,14 +378,25 @@ function gradedSea(){
  gradeCache={index:watchIndex,canvas:c};return c
 }
 function rgba(rgb,a){return 'rgba('+rgb+','+a+')'}
+// Sea, night shade, coloured shadows and moon halo never change during a watch:
+// they are painted once per watch here instead of at every frame (same image, far less work on phones).
+
+function moodSea(m){
+ const sea=gradedSea();
+ if(moodCache?.sea===sea&&moodCache.index===watchIndex)return moodCache.canvas;
+ const c=document.createElement('canvas');c.width=sea.width;c.height=sea.height;
+ const g=c.getContext('2d');g.scale(c.width/W,c.height/H);g.drawImage(sea,0,0,W,H);
+ if(watch.dark>0){const shade=g.createLinearGradient(0,0,W,H);shade.addColorStop(0,'rgba(3,5,8,'+(watch.dark*.61)+')');shade.addColorStop(1,'rgba(3,5,8,'+(watch.dark*.75)+')');g.fillStyle=shade;g.fillRect(0,0,W,H)}
+ // Wide coloured shadows and reflected moonlight over the existing painted water.
+ g.globalCompositeOperation='multiply';g.fillStyle=rgba(m.shade,m.shadeA*.4);g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='screen';
+ const halo=g.createRadialGradient(m.moonX,m.moonY,5,m.moonX,m.moonY,480);
+ halo.addColorStop(0,rgba(m.moon,m.moonA*.7));halo.addColorStop(.4,rgba(m.moon,m.moonA*.38));halo.addColorStop(1,rgba(m.moon,0));
+ g.fillStyle=halo;g.fillRect(0,0,W,H);
+ moodCache={sea,index:watchIndex,canvas:c};return c
+}
 function drawMood(m,storm){
  ctx.save();
- // Wide coloured shadows and reflected moonlight over the existing painted water.
- ctx.globalCompositeOperation='multiply';ctx.fillStyle=rgba(m.shade,m.shadeA*.4);ctx.fillRect(0,0,W,H);
- ctx.globalCompositeOperation='screen';
- const halo=ctx.createRadialGradient(m.moonX,m.moonY,5,m.moonX,m.moonY,480);
- halo.addColorStop(0,rgba(m.moon,m.moonA*.7));halo.addColorStop(.4,rgba(m.moon,m.moonA*.38));halo.addColorStop(1,rgba(m.moon,0));
- ctx.fillStyle=halo;ctx.fillRect(0,0,W,H);
  if(m.cloud&&storm>0){
   ctx.globalCompositeOperation='source-over';const x=(W+400)*(.5+.5*Math.sin(time*.026))-200;
   const cloud=ctx.createLinearGradient(x-200,0,x+200,H*.8);
@@ -398,7 +409,7 @@ function drawMood(m,storm){
  ctx.restore()
 }
 function draw(){
- const mood=moods[watchIndex],storm=stormAt(time);const cw=canvas.width,ch=canvas.height;ctx.setTransform(cw/W,0,0,ch/H,0,0);ctx.drawImage(gradedSea(),0,0,W,H);if(watch.dark>0){const shade=ctx.createLinearGradient(0,0,W,H);shade.addColorStop(0,'rgba(3,5,8,'+(watch.dark*.61)+')');shade.addColorStop(1,'rgba(3,5,8,'+(watch.dark*.75)+')');ctx.fillStyle=shade;ctx.fillRect(0,0,W,H)}
+ const mood=moods[watchIndex],storm=stormAt(time);const cw=canvas.width,ch=canvas.height;ctx.setTransform(cw/W,0,0,ch/H,0,0);ctx.drawImage(moodSea(mood),0,0,W,H);
  drawMood(mood,storm);
  if(watch.fog){const f=fogAt(time);ctx.save();for(let i=0;i<4;i++){const y=(i*195+time*3.1)% (H+180)-90;const mist=ctx.createLinearGradient(0,y-70,0,y+70);mist.addColorStop(0,'rgba(165,190,192,0)');mist.addColorStop(.5,'rgba(165,190,192,'+(.19*f)+')');mist.addColorStop(1,'rgba(165,190,192,0)');ctx.fillStyle=mist;ctx.fillRect(0,y-70,W,140)}ctx.restore()}
  // shafts of reflected moonlight and animated wave crests
