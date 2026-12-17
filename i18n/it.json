@@ -40,6 +40,8 @@
  "game.diff": "Difficoltà",
  "game.none": "Non hai ancora giocato.",
  "game.outing": "Uscita {n} di {t}",
+ "game.watch": "Guardia {n} di {t}",
+ "game.watchDone": "{d}/{t} completate",
  "game.night": "Notte {n} di {t}",
  "game.chapter": "Capitolo {n} di {t}",
  "game.stars": "{n} stelle",

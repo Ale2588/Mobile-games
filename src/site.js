@@ -86,6 +86,12 @@
       let next = 0; while (next < 10 && w[next] === true) next++;
       return { stars: null, done, open: Math.min(next + 1, 10), total: 10, label: SH.t['game.outing'] };
     }
+    if (slug === 'il-guardiano-del-faro') {
+      let f = null; try { f = JSON.parse(localStorage.getItem('small-hours:guardiano-del-faro:campaign-v1') || 'null'); } catch (e) {}
+      const done = f ? Math.max(0, Math.min(10, f.highestCompletedLevel | 0)) : 0;
+      if (!done) return null;
+      return { stars: null, done, open: Math.min(done + 1, 10), total: 10, label: SH.t['game.watch'] + ' · ' + fmt(SH.t['game.watchDone'], { d: done, t: 10 }) };
+    }
     if (slug === 'la-demeter') {
       let d = null; try { d = JSON.parse(localStorage.getItem('demeter-voyage-18') || 'null'); } catch (e) {}
       const v = d && d.current;
@@ -117,7 +123,7 @@
   const reset = $('[data-reset]');
   if (reset) reset.addEventListener('click', () => {
     if (!confirm(SH.t['progress.resetConfirm'])) return;
-    try { Object.keys(localStorage).filter((k) => /^(uc-|nv-|sh:|demeter-voyage-|scout\.)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    try { Object.keys(localStorage).filter((k) => /^(uc-|nv-|sh:|demeter-voyage-|scout\.|small-hours:guardiano-del-faro:)/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
     location.reload();
   });
 
