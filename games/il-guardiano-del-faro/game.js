@@ -437,4 +437,4 @@ function draw(){
  if(state==='menu'){drawShip({x:190,y:95,heading:1.46,trail:[],type:'vapore',alert:0});drawShip({x:323,y:345,heading:2.7,trail:[],type:'vela',alert:0});if(watch.creatures.length)drawMonster({x:280,y:427,heading:2.2,phase:0,exposure:0})}
 }
 function frame(t){if(!last)last=t;let dt=Math.min(.25,(t-last)/1000);last=t;if(state==='running'){while(dt>0&&state==='running'){let step=Math.min(.025,dt);update(step);dt-=step}}draw();requestAnimationFrame(frame)}
-function resize(){const d=Math.min(2.5,devicePixelRatio||1);canvas.width=W*d;canvas.height=H*d}resize();window.addEventListener('resize',resize);requestAnimationFrame(frame);
+function resize(){const d=Math.min(2,devicePixelRatio||1);canvas.width=W*d;canvas.height=H*d}resize();window.addEventListener('resize',resize);requestAnimationFrame(frame);
