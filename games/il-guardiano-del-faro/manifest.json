@@ -1,0 +1,49 @@
+{
+ "slug": "il-guardiano-del-faro",
+ "title": {
+  "it": "Il guardiano del faro",
+  "en": "The Lighthouse Keeper"
+ },
+ "hook": {
+  "it": "Una burrasca, venti navi e un solo fascio di luce.",
+  "en": "A gale, twenty ships and a single beam of light."
+ },
+ "lead": {
+  "it": "Costa ligure, 1905. Dalla lanterna della Punta delle Ombre guidi le navi nella notte: illumina scogli, relitti e schiume prima che ci finiscano sopra, e scaccia con la luce ciò che sale dagli abissi.",
+  "en": "The Ligurian coast, 1905. From the lantern of Punta delle Ombre you guide ships through the night: light up reefs, wrecks and foam before they run into them, and drive back with the beam whatever rises from the deep."
+ },
+ "howto": {
+  "it": [
+   "Tocca o trascina sul mare per orientare il fascio.",
+   "Illumina in anticipo scogli, schiume e detriti: gli equipaggi li vedono e li evitano.",
+   "Tieni la luce sulle creature per respingerle, soprattutto quando una nave lampeggia SOS."
+  ],
+  "en": [
+   "Tap or drag on the sea to turn the beam.",
+   "Light up reefs, foam and debris early: the crews see them and steer clear.",
+   "Hold the light on creatures to drive them back, especially when a ship flashes SOS."
+  ]
+ },
+ "campaign": {
+  "it": "Dieci guardie che si aprono una dopo l'altra, dal mare calmo della prima notte fino all'ultima luce nella tempesta. Per passare alla successiva devi salvare abbastanza navi.",
+  "en": "Ten watches that open one after another, from the calm sea of the first night to the last light in the storm. Save enough ships to move on to the next."
+ },
+ "minutes": [
+  5,
+  12
+ ],
+ "difficulty": 3,
+ "accent": "#e5cc93",
+ "chapters": 0,
+ "free": "daily",
+ "price": {
+  "eur": 1.99
+ },
+ "status": "live",
+ "lang": [
+  "it"
+ ],
+ "new": true,
+ "order": 2,
+ "group": "sera"
+}
