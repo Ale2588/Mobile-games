@@ -96,7 +96,7 @@ function inside(p){return Math.abs(norm(angle(L,p)-beam))<HALF && dist(L,p)<800}
 function notify(text,secs=4){message=text;messageT=secs;el('hint').textContent=text;el('hint').style.opacity=1}
 const staticCanvas=document.createElement('canvas');staticCanvas.width=W*2;staticCanvas.height=H*2;const bg=staticCanvas.getContext('2d');bg.scale(2,2);
 function polygon(g,pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.closePath()}
-let seaArt=null,landArt=null,gradeCache=null;
+let seaArt=null,landArt=null,gradeCache=null,moodCache=null;
 const art={};
 function loadArt(key,src){
  if(typeof Image==='undefined')return;
@@ -132,7 +132,7 @@ function visibleShore(g){
 
 
 function makeBg(){
- gradeCache=null;
+ gradeCache=null;moodCache=null;
  const prevSeed=seed;seed=771;const g=bg,sea=g.createLinearGradient(0,0,W,H);sea.addColorStop(0,'#2d4d5c');sea.addColorStop(.42,'#263f4c');sea.addColorStop(1,'#132b38');g.fillStyle=sea;g.fillRect(0,0,W,H);if(seaArt){g.globalAlpha=.77;g.drawImage(seaArt,0,0,W,H);g.globalAlpha=1}
  const moon=g.createRadialGradient(330,30,10,310,150,300);moon.addColorStop(0,'#9bafaa44');moon.addColorStop(1,'#708e8a00');g.fillStyle=moon;g.fillRect(0,0,W,H);
  for(let i=0;i<3800;i++){let x=rnd()*W,y=rnd()*H;g.strokeStyle=rnd()>.5?'rgba(152,188,183,.07)':'rgba(2,18,31,.10)';g.lineWidth=.4+rnd();g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+3,y-1,x+4+rnd()*14,y);g.stroke()}
@@ -378,14 +378,25 @@ function gradedSea(){
  gradeCache={index:watchIndex,canvas:c};return c
 }
 function rgba(rgb,a){return 'rgba('+rgb+','+a+')'}
+// Sea, night shade, coloured shadows and moon halo never change during a watch:
+// they are painted once per watch here instead of at every frame (same image, far less work on phones).
+
+function moodSea(m){
+ const sea=gradedSea();
+ if(moodCache?.sea===sea&&moodCache.index===watchIndex)return moodCache.canvas;
+ const c=document.createElement('canvas');c.width=sea.width;c.height=sea.height;
+ const g=c.getContext('2d');g.scale(c.width/W,c.height/H);g.drawImage(sea,0,0,W,H);
+ if(watch.dark>0){const shade=g.createLinearGradient(0,0,W,H);shade.addColorStop(0,'rgba(3,5,8,'+(watch.dark*.61)+')');shade.addColorStop(1,'rgba(3,5,8,'+(watch.dark*.75)+')');g.fillStyle=shade;g.fillRect(0,0,W,H)}
+ // Wide coloured shadows and reflected moonlight over the existing painted water.
+ g.globalCompositeOperation='multiply';g.fillStyle=rgba(m.shade,m.shadeA*.4);g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='screen';
+ const halo=g.createRadialGradient(m.moonX,m.moonY,5,m.moonX,m.moonY,480);
+ halo.addColorStop(0,rgba(m.moon,m.moonA*.7));halo.addColorStop(.4,rgba(m.moon,m.moonA*.38));halo.addColorStop(1,rgba(m.moon,0));
+ g.fillStyle=halo;g.fillRect(0,0,W,H);
+ moodCache={sea,index:watchIndex,canvas:c};return c
+}
 function drawMood(m,storm){
  ctx.save();
- // Wide coloured shadows and reflected moonlight over the existing painted water.
- ctx.globalCompositeOperation='multiply';ctx.fillStyle=rgba(m.shade,m.shadeA*.4);ctx.fillRect(0,0,W,H);
- ctx.globalCompositeOperation='screen';
- const halo=ctx.createRadialGradient(m.moonX,m.moonY,5,m.moonX,m.moonY,480);
- halo.addColorStop(0,rgba(m.moon,m.moonA*.7));halo.addColorStop(.4,rgba(m.moon,m.moonA*.38));halo.addColorStop(1,rgba(m.moon,0));
- ctx.fillStyle=halo;ctx.fillRect(0,0,W,H);
  if(m.cloud&&storm>0){
   ctx.globalCompositeOperation='source-over';const x=(W+400)*(.5+.5*Math.sin(time*.026))-200;
   const cloud=ctx.createLinearGradient(x-200,0,x+200,H*.8);
@@ -397,16 +408,26 @@ function drawMood(m,storm){
  }
  ctx.restore()
 }
+// The beam is nine soft cones blended with 'screen'. Screen blending is associative, so the cones are
+// painted once per watch onto a black sprite and the sprite is screened onto the sea at the beam's angle:
+// same light, one pass per frame instead of nine large ones.
+let beamCache=null;
+function beamSprite(mood,scale){
+ if(beamCache&&beamCache.index===watchIndex&&beamCache.scale===scale)return beamCache;
+ const h=Math.ceil(800*Math.sin(HALF))+2,c=document.createElement('canvas');c.width=Math.ceil(800*scale);c.height=Math.ceil(h*2*scale);
+ const g=c.getContext('2d');g.scale(c.width/800,c.height/(h*2));g.fillStyle='#000';g.fillRect(0,0,800,h*2);g.translate(0,h);g.globalCompositeOperation='screen';
+ const beamGrad=g.createRadialGradient(0,0,1,0,0,720);beamGrad.addColorStop(0,rgba(mood.beam,.13*mood.glow));beamGrad.addColorStop(.24,rgba(mood.beam,.072*mood.glow));beamGrad.addColorStop(.65,rgba(mood.beam,.035*mood.glow));beamGrad.addColorStop(1,rgba(mood.beam,.007));g.fillStyle=beamGrad;
+ for(let j=0;j<9;j++){let spread=HALF*(1-j*.047);g.beginPath();g.moveTo(0,0);g.arc(0,0,800,-spread,spread);g.closePath();g.fill()}
+ beamCache={index:watchIndex,scale,canvas:c,h};return beamCache
+}
 function draw(){
- const mood=moods[watchIndex],storm=stormAt(time);const cw=canvas.width,ch=canvas.height;ctx.setTransform(cw/W,0,0,ch/H,0,0);ctx.drawImage(gradedSea(),0,0,W,H);if(watch.dark>0){const shade=ctx.createLinearGradient(0,0,W,H);shade.addColorStop(0,'rgba(3,5,8,'+(watch.dark*.61)+')');shade.addColorStop(1,'rgba(3,5,8,'+(watch.dark*.75)+')');ctx.fillStyle=shade;ctx.fillRect(0,0,W,H)}
+ const mood=moods[watchIndex],storm=stormAt(time);const cw=canvas.width,ch=canvas.height;ctx.setTransform(cw/W,0,0,ch/H,0,0);ctx.drawImage(moodSea(mood),0,0,W,H);
  drawMood(mood,storm);
  if(watch.fog){const f=fogAt(time);ctx.save();for(let i=0;i<4;i++){const y=(i*195+time*3.1)% (H+180)-90;const mist=ctx.createLinearGradient(0,y-70,0,y+70);mist.addColorStop(0,'rgba(165,190,192,0)');mist.addColorStop(.5,'rgba(165,190,192,'+(.19*f)+')');mist.addColorStop(1,'rgba(165,190,192,0)');ctx.fillStyle=mist;ctx.fillRect(0,y-70,W,140)}ctx.restore()}
  // shafts of reflected moonlight and animated wave crests
  for(let i=0;i<63;i++){let x=(i*67.39+Math.sin(time*.28+i)*9)%W,y=(i*47.83+time*(time>85?3:1.2))%H;ctx.strokeStyle=rgba(mood.foam,0.055+0.07*(1+Math.sin(i+time*.6))/2);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+6,y-2,x+13+(i%6),y);ctx.stroke()}
  const wind=windAt(time);if(wind.warning||wind.active){const g=wind.warning||wind.active;const a=Math.atan2(g.y,g.x);ctx.strokeStyle=wind.warning?'#e4d7a665':'#c2ddd285';ctx.lineWidth=1.2;for(let i=0;i<18;i++){let x=(i*89.7+time*g.x*1.5+W*100)%W,y=(i*61.3+time*g.y*1.5+H*100)%H;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*22,y+Math.sin(a)*22);ctx.stroke()}}
- ctx.save();ctx.globalCompositeOperation='screen';
- const beamGrad=ctx.createRadialGradient(L.x,L.y,1,L.x,L.y,720);beamGrad.addColorStop(0,rgba(mood.beam,.13*mood.glow));beamGrad.addColorStop(.24,rgba(mood.beam,.072*mood.glow));beamGrad.addColorStop(.65,rgba(mood.beam,.035*mood.glow));beamGrad.addColorStop(1,rgba(mood.beam,.007));ctx.fillStyle=beamGrad;
- for(let j=0;j<9;j++){let spread=HALF*(1-j*.047);ctx.beginPath();ctx.moveTo(L.x,L.y);ctx.arc(L.x,L.y,800,beam-spread,beam+spread);ctx.closePath();ctx.fill()}
+ ctx.save();ctx.globalCompositeOperation='screen';ctx.translate(L.x,L.y);ctx.rotate(beam);const bs=beamSprite(mood,cw/W);ctx.drawImage(bs.canvas,0,-bs.h,800,bs.h*2);
  ctx.restore();
  if(storm>0){ctx.fillStyle='rgba(9,25,43,'+(storm*.13)+')';ctx.fillRect(0,0,W,H);ctx.lineWidth=.8;
  for(let i=0;i<115;i++){let x=(i*89.73+time*154)%W,y=(i*57.37+time*278)%H;ctx.strokeStyle='rgba(180,211,217,'+(storm*(.11+i%4*.015))+')';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+8,y+16);ctx.stroke()}
